@@ -1,0 +1,6 @@
+{
+  "name": "RetroOS WikiStyle — Wikipedia Stylus CSS Studio",
+  "description": "Design, preview, and export authentic 1990s and early-2000s operating system themes for Wikipedia as Stylus UserCSS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
