@@ -33,7 +33,9 @@ export const CodeInspectorView: React.FC<CodeInspectorViewProps> = ({
   }, [generatedCode]);
 
   const filename =
-    options.exportFormat === 'usercss-bundle'
+    options.exportFormat === 'stylus-json'
+      ? 'retrowikios-stylus.json'
+      : options.exportFormat === 'usercss-bundle'
       ? 'retro-os-wikipedia.user.css'
       : `wikipedia-${theme.id}.css`;
 
@@ -43,6 +45,17 @@ export const CodeInspectorView: React.FC<CodeInspectorViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1 p-1 bg-slate-200/80 rounded-lg">
+            <button
+              type="button"
+              onClick={() => onChangeFormat('stylus-json')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                options.exportFormat === 'stylus-json'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Stylus JSON (All {themeCount} Themes)
+            </button>
             <button
               type="button"
               onClick={() => onChangeFormat('usercss-bundle')}
@@ -107,7 +120,13 @@ export const CodeInspectorView: React.FC<CodeInspectorViewProps> = ({
 
       {/* Explainer Strip */}
       <div className="px-5 py-2.5 bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
-        {options.exportFormat === 'usercss-bundle' ? (
+        {options.exportFormat === 'stylus-json' ? (
+          <span>
+            Stylus <code className="font-mono text-slate-800">.json</code> import bundle containing all{' '}
+            {themeCount} themes as standalone CSS styles ({theme.name} enabled by default). Open Stylus{' '}
+            <strong className="text-slate-900">Manage → Import</strong> and select this file—no preprocessor required.
+          </span>
+        ) : options.exportFormat === 'usercss-bundle' ? (
           <span>
             Includes Stylus <code className="font-mono text-slate-800">@var select osTheme</code>{' '}
             metadata so you can switch between all {themeCount} retro operating systems directly from the Stylus extension popup.

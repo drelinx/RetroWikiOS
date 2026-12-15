@@ -3,7 +3,7 @@ import { OSTheme } from '../themes/osThemes';
 export type SkinTarget = 'both' | 'vector-2022' | 'minerva-neue';
 export type FontPreference = 'os-authentic' | 'retro-bitmap' | 'editorial-serif';
 export type LayoutChrome = 'windowed' | 'full-bleed' | 'tiled';
-export type ExportFormat = 'usercss-bundle' | 'plain-css';
+export type ExportFormat = 'stylus-json' | 'usercss-bundle' | 'plain-css';
 
 export interface GeneratorOptions {
   skinTarget: SkinTarget;
@@ -24,7 +24,7 @@ export const DEFAULT_OPTIONS: GeneratorOptions = {
   crtScanlines: false,
   underlineLinks: true,
   includeWikimediaCommons: false,
-  exportFormat: 'usercss-bundle',
+  exportFormat: 'stylus-json',
 };
 
 function isDarkHex(hex: string): boolean {
@@ -620,7 +620,12 @@ function buildSharedWikipediaRules(
     : `:root,
 html.skin-theme-clientpref-day,
 html.skin-theme-clientpref-night,
-html.skin-theme-clientpref-os`;
+html.skin-theme-clientpref-os,
+html.skin-theme-clientpref-day.skin-theme-clientpref-day,
+html.skin-theme-clientpref-night.skin-theme-clientpref-night,
+html.skin-theme-clientpref-os.skin-theme-clientpref-os,
+html.skin-theme-clientpref-night body,
+html.skin-theme-clientpref-os body`;
 
   const desktopCSS = getDesktopPatternCSS(theme, options.includeDesktopPattern);
   const titlebarBg = getTitlebarBackgroundCSS(theme);
@@ -793,17 +798,189 @@ ${scopePrefix} .vector-sticky-header {
 }
 
 ${
-  darkChrome
+  isDynamicStylusBundle
+    ? ''
+    : darkChrome
     ? `
-.mw-logo-wordmark,
-.mw-logo-tagline {
-  filter: invert(1) brightness(1.8);
+${
+  isScopedPreview
+    ? ''
+    : `html.skin-theme-clientpref-day .mw-logo-container,
+html.skin-theme-clientpref-night .mw-logo-container,
+html.skin-theme-clientpref-os .mw-logo-container,
+html.skin-theme-clientpref-day .mw-logo,
+html.skin-theme-clientpref-night .mw-logo,
+html.skin-theme-clientpref-os .mw-logo,
+`
+}${scopePrefix} .mw-logo-container,
+${scopePrefix} .mw-logo {
+  filter: none !important;
 }
 
-.vector-icon {
-  color: var(--os-text) !important;
+${
+  isScopedPreview
+    ? ''
+    : `html.skin-theme-clientpref-day .mw-logo-wordmark,
+html.skin-theme-clientpref-night .mw-logo-wordmark,
+html.skin-theme-clientpref-os .mw-logo-wordmark,
+html.skin-theme-clientpref-day .mw-logo-tagline,
+html.skin-theme-clientpref-night .mw-logo-tagline,
+html.skin-theme-clientpref-os .mw-logo-tagline,
+html.skin-theme-clientpref-day .oo-ui-iconElement-icon,
+html.skin-theme-clientpref-night .oo-ui-iconElement-icon,
+html.skin-theme-clientpref-os .oo-ui-iconElement-icon,
+html.skin-theme-clientpref-day .oo-ui-indicatorElement-indicator,
+html.skin-theme-clientpref-night .oo-ui-indicatorElement-indicator,
+html.skin-theme-clientpref-os .oo-ui-indicatorElement-indicator,
+`
+}${scopePrefix} .mw-logo-wordmark,
+${scopePrefix} .mw-logo-tagline,
+${scopePrefix} .oo-ui-iconElement-icon,
+${scopePrefix} .oo-ui-indicatorElement-indicator {
+  filter: invert(1) brightness(1.8) !important;
 }`
-    : ''
+    : `
+${
+  isScopedPreview
+    ? ''
+    : `html.skin-theme-clientpref-day .skin-invert,
+html.skin-theme-clientpref-night .skin-invert,
+html.skin-theme-clientpref-os .skin-invert,
+html.skin-theme-clientpref-day .skin-invert-image img,
+html.skin-theme-clientpref-night .skin-invert-image img,
+html.skin-theme-clientpref-os .skin-invert-image img,
+html.skin-theme-clientpref-day .mw-logo,
+html.skin-theme-clientpref-night .mw-logo,
+html.skin-theme-clientpref-os .mw-logo,
+html.skin-theme-clientpref-day .mw-logo-container,
+html.skin-theme-clientpref-night .mw-logo-container,
+html.skin-theme-clientpref-os .mw-logo-container,
+html.skin-theme-clientpref-day .mw-logo-wordmark,
+html.skin-theme-clientpref-night .mw-logo-wordmark,
+html.skin-theme-clientpref-os .mw-logo-wordmark,
+html.skin-theme-clientpref-day .mw-logo-tagline,
+html.skin-theme-clientpref-night .mw-logo-tagline,
+html.skin-theme-clientpref-os .mw-logo-tagline,
+html.skin-theme-clientpref-day .mw-logo-icon,
+html.skin-theme-clientpref-night .mw-logo-icon,
+html.skin-theme-clientpref-os .mw-logo-icon,
+html.skin-theme-clientpref-day [class*="mw-ui-icon"],
+html.skin-theme-clientpref-night [class*="mw-ui-icon"],
+html.skin-theme-clientpref-os [class*="mw-ui-icon"],
+html.skin-theme-clientpref-day [class*="mw-ui-icon"]::before,
+html.skin-theme-clientpref-night [class*="mw-ui-icon"]::before,
+html.skin-theme-clientpref-os [class*="mw-ui-icon"]::before,
+html.skin-theme-clientpref-day [class*="mw-ui-icon"]::after,
+html.skin-theme-clientpref-night [class*="mw-ui-icon"]::after,
+html.skin-theme-clientpref-os [class*="mw-ui-icon"]::after,
+html.skin-theme-clientpref-day .oo-ui-iconElement-icon,
+html.skin-theme-clientpref-night .oo-ui-iconElement-icon,
+html.skin-theme-clientpref-os .oo-ui-iconElement-icon,
+html.skin-theme-clientpref-day .oo-ui-indicatorElement-indicator,
+html.skin-theme-clientpref-night .oo-ui-indicatorElement-indicator,
+html.skin-theme-clientpref-os .oo-ui-indicatorElement-indicator,
+html.skin-theme-clientpref-day .mw-echo-notifications-badge,
+html.skin-theme-clientpref-night .mw-echo-notifications-badge,
+html.skin-theme-clientpref-os .mw-echo-notifications-badge,
+html.skin-theme-clientpref-day .mw-echo-notifications-badge::before,
+html.skin-theme-clientpref-night .mw-echo-notifications-badge::before,
+html.skin-theme-clientpref-os .mw-echo-notifications-badge::before,
+html.skin-theme-clientpref-day .mw-echo-notifications-badge::after,
+html.skin-theme-clientpref-night .mw-echo-notifications-badge::after,
+html.skin-theme-clientpref-os .mw-echo-notifications-badge::after,
+`
+}${scopePrefix} .skin-invert,
+${scopePrefix} .skin-invert-image img,
+${scopePrefix} .mw-logo,
+${scopePrefix} .mw-logo-container,
+${scopePrefix} .mw-logo-wordmark,
+${scopePrefix} .mw-logo-tagline,
+${scopePrefix} .mw-logo-icon,
+${scopePrefix} [class*="mw-ui-icon"],
+${scopePrefix} [class*="mw-ui-icon"]::before,
+${scopePrefix} [class*="mw-ui-icon"]::after,
+${scopePrefix} .oo-ui-iconElement-icon,
+${scopePrefix} .oo-ui-indicatorElement-indicator,
+${scopePrefix} .mw-echo-notifications-badge,
+${scopePrefix} .mw-echo-notifications-badge::before,
+${scopePrefix} .mw-echo-notifications-badge::after,
+${scopePrefix} .vector-dropdown-label::after,
+${scopePrefix} .vector-menu-heading::after {
+  filter: none !important;
+}`
+}
+
+${
+  isScopedPreview
+    ? ''
+    : `html.skin-theme-clientpref-day .vector-icon,
+html.skin-theme-clientpref-night .vector-icon,
+html.skin-theme-clientpref-os .vector-icon,
+html.skin-theme-clientpref-day .vector-icon::before,
+html.skin-theme-clientpref-night .vector-icon::before,
+html.skin-theme-clientpref-os .vector-icon::before,
+html.skin-theme-clientpref-day .vector-icon::after,
+html.skin-theme-clientpref-night .vector-icon::after,
+html.skin-theme-clientpref-os .vector-icon::after,
+html.skin-theme-clientpref-day .cdx-icon,
+html.skin-theme-clientpref-night .cdx-icon,
+html.skin-theme-clientpref-os .cdx-icon,
+`
+}${scopePrefix} .vector-icon,
+${scopePrefix} .vector-icon::before,
+${scopePrefix} .vector-icon::after,
+${scopePrefix} .cdx-icon {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+${scopePrefix} .vector-icon,
+${scopePrefix} .cdx-icon,
+${scopePrefix} .vector-header .vector-icon,
+${scopePrefix} .vector-user-links .vector-icon,
+${scopePrefix} .mw-echo-notifications-badge .vector-icon {
+  color: var(--os-text) !important;
+}
+
+${scopePrefix} a:not(.cdx-button) .vector-icon,
+${scopePrefix} .mw-watchlink .vector-icon,
+${scopePrefix} .vector-menu-content-list a:not(.cdx-button) .vector-icon,
+${scopePrefix} .cdx-button--action-progressive .vector-icon,
+${scopePrefix} .vector-icon.mw-ui-icon-language-progressive,
+${scopePrefix} .vector-icon.mw-ui-icon-wikimedia-language-progressive {
+  color: var(--os-link) !important;
+}
+
+${scopePrefix} button .vector-icon,
+${scopePrefix} .cdx-button:not(.cdx-button--action-progressive) .vector-icon,
+${scopePrefix} button:active .vector-icon,
+${scopePrefix} .cdx-button:active .vector-icon,
+${scopePrefix} button:active .cdx-icon,
+${scopePrefix} .cdx-button:active .cdx-icon {
+  color: currentColor !important;
+}
+
+${scopePrefix} .vector-sticky-header .vector-icon {
+  color: var(--os-titlebar-text) !important;
+}
+
+${scopePrefix} .vector-sticky-header .cdx-button .vector-icon {
+  color: currentColor !important;
+}
+
+${scopePrefix} .vector-page-titlebar #p-lang-btn .vector-dropdown-label {
+  color: var(--os-text) !important;
+}
+
+${scopePrefix} .cdx-text-input__icon,
+${scopePrefix} .vector-search-box-input ~ .cdx-text-input__icon {
+  color: var(--os-text-muted) !important;
+}
+
+${scopePrefix} .vector-menu-heading,
+${scopePrefix} .vector-menu-portal .vector-menu-heading,
+${scopePrefix} .vector-pinnable-header-label {
+  color: var(--os-text-muted) !important;
 }
 
 /* --- Sidebars & Pinned Panels (Clean Retro Tool Windows) --- */
@@ -1259,18 +1436,76 @@ ${scopePrefix} .skin-minerva .minerva-header .cdx-button--icon-only {
 }
 
 ${
-  darkChrome
+  isDynamicStylusBundle
+    ? ''
+    : darkChrome
     ? `
-${scopePrefix} .skin-minerva .branding-box img,
-${scopePrefix} .skin-minerva .minerva-icon,
-${scopePrefix} .skin-minerva .mw-ui-icon::before {
-  filter: invert(1) brightness(1.8);
+${
+  isScopedPreview
+    ? ''
+    : `html.skin-theme-clientpref-day .skin-minerva .branding-box,
+html.skin-theme-clientpref-night .skin-minerva .branding-box,
+html.skin-theme-clientpref-os .skin-minerva .branding-box,
+`
+}${scopePrefix} .skin-minerva .branding-box {
+  filter: none !important;
 }
 
-${scopePrefix} .skin-minerva .mw-logo-wordmark {
-  color: var(--os-text) !important;
+${
+  isScopedPreview
+    ? ''
+    : `html.skin-theme-clientpref-day .skin-minerva .branding-box img,
+html.skin-theme-clientpref-night .skin-minerva .branding-box img,
+html.skin-theme-clientpref-os .skin-minerva .branding-box img,
+html.skin-theme-clientpref-day .skin-minerva .minerva-icon,
+html.skin-theme-clientpref-night .skin-minerva .minerva-icon,
+html.skin-theme-clientpref-os .skin-minerva .minerva-icon,
+html.skin-theme-clientpref-day .skin-minerva .mw-ui-icon::before,
+html.skin-theme-clientpref-night .skin-minerva .mw-ui-icon::before,
+html.skin-theme-clientpref-os .skin-minerva .mw-ui-icon::before,
+`
+}${scopePrefix} .skin-minerva .branding-box img,
+${scopePrefix} .skin-minerva .minerva-icon,
+${scopePrefix} .skin-minerva .mw-ui-icon::before {
+  filter: invert(1) brightness(1.8) !important;
 }`
-    : ''
+    : `
+${
+  isScopedPreview
+    ? ''
+    : `html.skin-theme-clientpref-day .skin-minerva .skin-invert,
+html.skin-theme-clientpref-night .skin-minerva .skin-invert,
+html.skin-theme-clientpref-os .skin-minerva .skin-invert,
+html.skin-theme-clientpref-day .skin-minerva .branding-box,
+html.skin-theme-clientpref-night .skin-minerva .branding-box,
+html.skin-theme-clientpref-os .skin-minerva .branding-box,
+html.skin-theme-clientpref-day .skin-minerva .branding-box img,
+html.skin-theme-clientpref-night .skin-minerva .branding-box img,
+html.skin-theme-clientpref-os .skin-minerva .branding-box img,
+html.skin-theme-clientpref-day .skin-minerva .minerva-icon,
+html.skin-theme-clientpref-night .skin-minerva .minerva-icon,
+html.skin-theme-clientpref-os .skin-minerva .minerva-icon,
+html.skin-theme-clientpref-day .skin-minerva .minerva-icon::before,
+html.skin-theme-clientpref-night .skin-minerva .minerva-icon::before,
+html.skin-theme-clientpref-os .skin-minerva .minerva-icon::before,
+html.skin-theme-clientpref-day .skin-minerva .mw-ui-icon::before,
+html.skin-theme-clientpref-night .skin-minerva .mw-ui-icon::before,
+html.skin-theme-clientpref-os .skin-minerva .mw-ui-icon::before,
+`
+}${scopePrefix} .skin-minerva .skin-invert,
+${scopePrefix} .skin-minerva .branding-box,
+${scopePrefix} .skin-minerva .branding-box img,
+${scopePrefix} .skin-minerva .minerva-icon,
+${scopePrefix} .skin-minerva .minerva-icon::before,
+${scopePrefix} .skin-minerva .mw-ui-icon::before {
+  filter: none !important;
+}`
+}
+
+${scopePrefix} .skin-minerva .mw-logo-wordmark,
+${scopePrefix} .skin-minerva .minerva-icon,
+${scopePrefix} .skin-minerva .cdx-icon {
+  color: var(--os-text) !important;
 }
 
 ${scopePrefix} .skin-minerva main#content,
@@ -1511,22 +1746,48 @@ ${scopePrefix} .skin-minerva .minerva-footer {
 
   return `
 ${rootSel} {
-  ${buildThemeVariablesBlock(theme, options)}
-  /* Override Wikipedia Codex / Vector 2022 core color tokens */
+  ${isScopedPreview || isDynamicStylusBundle ? '' : `color-scheme: ${darkChrome ? 'dark' : 'light'} !important;\n  `}${buildThemeVariablesBlock(theme, options)}
+  /* Override Wikipedia Codex / Vector 2022 core color tokens (Day, Night & OS modes) */
   --background-color-base: var(--os-surface-bg);
   --background-color-neutral: var(--os-window-bg);
   --background-color-neutral-subtle: var(--os-surface-alt);
   --background-color-interactive: var(--os-window-bg);
   --background-color-interactive-subtle: var(--os-surface-alt);
+  --background-color-disabled: var(--os-surface-alt);
+  --background-color-disabled-subtle: var(--os-surface-alt);
+  --background-color-progressive: var(--os-accent);
+  --background-color-progressive-subtle: var(--os-surface-alt);
+  --background-color-inverted: var(--os-heading);
   --color-base: var(--os-text);
+  --color-base--hover: var(--os-heading);
+  --color-base--subtle: var(--os-text-muted);
+  --color-base-fixed: var(--os-text);
   --color-emphasized: var(--os-heading);
   --color-subtle: var(--os-text-muted);
+  --color-placeholder: var(--os-text-muted);
+  --color-disabled: var(--os-text-muted);
+  --color-inverted: var(--os-surface-bg);
+  --color-inverted-fixed: var(--os-surface-bg);
   --color-progressive: var(--os-link);
   --color-progressive--hover: var(--os-link);
+  --color-progressive--active: var(--os-link);
   --color-visited: var(--os-link-visited);
+  --color-visited--hover: var(--os-link-visited);
+  --color-destructive: ${darkChrome ? '#f87171' : '#b91c1c'};
+  --color-link-red: ${darkChrome ? '#f87171' : '#b91c1c'};
+  --color-link-red--visited: ${darkChrome ? '#fca5a5' : '#991b1b'};
+  --filter-invert-icon: 0;
+  --filter-invert-primary-button-icon: 0;
+  --opacity-icon-base: 1;
+  --opacity-icon-base--hover: 1;
+  --opacity-icon-base--selected: 1;
+  --opacity-icon-base--disabled: 0.5;
+  --opacity-icon-subtle: 0.85;
+  --opacity-icon-accessory: 0.85;
   --border-color-base: var(--os-border-dark);
   --border-color-subtle: var(--os-border-dark);
   --border-color-muted: var(--os-border-dark);
+  --border-color-interactive: var(--os-border-outer);
   --font-family-sans: var(--os-article-font);
 }
 
@@ -1564,7 +1825,7 @@ ${scopePrefix} .mw-parser-output a:hover {
 }
 
 ${scopePrefix} .mw-parser-output a.new {
-  color: #b91c1c !important;
+  color: var(--color-link-red, #b91c1c) !important;
 }
 
 /* Section headings: avoid double-boxing Parsoid div.mw-heading2 > h2 */
@@ -1733,6 +1994,14 @@ ${scopePrefix} .vector-search-box-input {
   font-family: var(--os-ui-font) !important;
 }
 
+${scopePrefix} input::placeholder,
+${scopePrefix} input::-webkit-input-placeholder,
+${scopePrefix} .cdx-text-input__input::placeholder,
+${scopePrefix} .vector-search-box-input::placeholder {
+  color: var(--os-text-muted) !important;
+  opacity: 1 !important;
+}
+
 ${scopePrefix} button,
 ${scopePrefix} .cdx-button,
 ${scopePrefix} input[type="submit"],
@@ -1812,15 +2081,34 @@ export function generateStylusExport(
   allThemes: OSTheme[],
   options: GeneratorOptions
 ): string {
-  const domains = options.includeWikimediaCommons
-    ? `domain("wikipedia.org"), domain("wikimedia.org"), domain("wiktionary.org")`
-    : `domain("wikipedia.org")`;
+  const domainList = options.includeWikimediaCommons
+    ? ['wikipedia.org', 'wikimedia.org', 'wiktionary.org']
+    : ['wikipedia.org'];
+  const domains = domainList.map((d) => `domain("${d}")`).join(', ');
+
+  if (options.exportFormat === 'stylus-json') {
+    const stylusStyles = allThemes.map((t) => ({
+      enabled: t.id === selectedTheme.id,
+      name: `RetroWikiOS — ${t.name} (${t.year})`,
+      sections: [
+        {
+          domains: domainList,
+          code: buildSharedWikipediaRules(t, options, false, false).trim(),
+        },
+      ],
+      updateUrl: null,
+      md5Url: null,
+      url: null,
+      originalMd5: null,
+    }));
+    return JSON.stringify(stylusStyles, null, 2);
+  }
 
   if (options.exportFormat === 'plain-css') {
     const cssBody = buildSharedWikipediaRules(selectedTheme, options, false, false);
     return `/* ==========================================================================
-   RetroOS Wikipedia — ${selectedTheme.name} (${selectedTheme.year})
-   Paste into Stylus (Plain CSS) · Applies to ${options.includeWikimediaCommons ? 'wikipedia.org, wikimedia.org' : 'wikipedia.org'}
+   RetroWikiOS — ${selectedTheme.name} (${selectedTheme.year})
+   Paste into Stylus (Plain CSS) · Applies to ${domainList.join(', ')}
    ========================================================================== */
 
 @-moz-document ${domains} {
@@ -1838,164 +2126,301 @@ ${cssBody}
     })
     .join('\n');
 
-  const toStylusProps = (css: string) =>
-    css
-      .replace(/;/g, '')
-      .replace(/\n[ \t]+([a-z-]+\s*:)/gi, '\n$1')
-      .replace(/\n/g, '\n    ');
-
   const includeVector = options.skinTarget === 'both' || options.skinTarget === 'vector-2022';
   const includeMinerva = options.skinTarget === 'both' || options.skinTarget === 'minerva-neue';
 
-  // Generate conditional Stylus blocks for each theme's variables & signature titlebar/desktop/buttons
+  // Generate brace-delimited Stylus conditionals wrapping pure @css blocks per theme
   const themeBranches = allThemes
     .map((t, idx) => {
-      const keyword = idx === 0 ? 'if' : 'else if';
+      const prefix = idx === 0 ? 'if' : '} else if';
       const fonts = getFontStacks(t, options.fontPreference);
       const desktopBg = getDesktopPatternCSS(t, options.includeDesktopPattern);
       const titlebarBg = getTitlebarBackgroundCSS(t);
       const titlebarParts = buildTitlebarHeadingCSS(t);
       const btnCss = getButtonSurfaceCSS(t);
-      const darkLogoBlock = isDarkHex(t.windowBg)
+      const darkTheme = isDarkHex(t.windowBg);
+
+      const darkLogoCss = darkTheme
         ? `
+  html.skin-theme-clientpref-day .mw-logo-container,
+  html.skin-theme-clientpref-night .mw-logo-container,
+  html.skin-theme-clientpref-os .mw-logo-container,
+  html.skin-theme-clientpref-day .mw-logo,
+  html.skin-theme-clientpref-night .mw-logo,
+  html.skin-theme-clientpref-os .mw-logo,
+  .mw-logo-container,
+  .mw-logo {
+    filter: none !important;
+  }
+
+  html.skin-theme-clientpref-day .mw-logo-wordmark,
+  html.skin-theme-clientpref-night .mw-logo-wordmark,
+  html.skin-theme-clientpref-os .mw-logo-wordmark,
+  html.skin-theme-clientpref-day .mw-logo-tagline,
+  html.skin-theme-clientpref-night .mw-logo-tagline,
+  html.skin-theme-clientpref-os .mw-logo-tagline,
+  html.skin-theme-clientpref-day .oo-ui-iconElement-icon,
+  html.skin-theme-clientpref-night .oo-ui-iconElement-icon,
+  html.skin-theme-clientpref-os .oo-ui-iconElement-icon,
+  html.skin-theme-clientpref-day .oo-ui-indicatorElement-indicator,
+  html.skin-theme-clientpref-night .oo-ui-indicatorElement-indicator,
+  html.skin-theme-clientpref-os .oo-ui-indicatorElement-indicator,
   .mw-logo-wordmark,
   .mw-logo-tagline,
+  .oo-ui-iconElement-icon,
+  .oo-ui-indicatorElement-indicator,
   .skin-minerva .branding-box img,
   .skin-minerva .minerva-icon,
-  .skin-minerva .mw-ui-icon::before
-    filter: invert(1) brightness(1.8)
+  .skin-minerva .mw-ui-icon::before {
+    filter: invert(1) brightness(1.8) !important;
+  }
 
-  .vector-icon
-    color: ${t.textColor} !important
+  html.skin-theme-clientpref-day .vector-icon,
+  html.skin-theme-clientpref-night .vector-icon,
+  html.skin-theme-clientpref-os .vector-icon,
+  .vector-icon,
+  .cdx-icon {
+    filter: none !important;
+  }
 
-  .skin-minerva .mw-logo-wordmark
-    color: ${t.textColor} !important
+  .skin-minerva .mw-logo-wordmark {
+    color: ${t.textColor} !important;
+  }
 `
         : `
+  html.skin-theme-clientpref-day .skin-invert,
+  html.skin-theme-clientpref-night .skin-invert,
+  html.skin-theme-clientpref-os .skin-invert,
+  html.skin-theme-clientpref-day .skin-invert-image img,
+  html.skin-theme-clientpref-night .skin-invert-image img,
+  html.skin-theme-clientpref-os .skin-invert-image img,
+  html.skin-theme-clientpref-day .mw-logo,
+  html.skin-theme-clientpref-night .mw-logo,
+  html.skin-theme-clientpref-os .mw-logo,
+  html.skin-theme-clientpref-day .mw-logo-container,
+  html.skin-theme-clientpref-night .mw-logo-container,
+  html.skin-theme-clientpref-os .mw-logo-container,
+  html.skin-theme-clientpref-day .mw-logo-wordmark,
+  html.skin-theme-clientpref-night .mw-logo-wordmark,
+  html.skin-theme-clientpref-os .mw-logo-wordmark,
+  html.skin-theme-clientpref-day .mw-logo-tagline,
+  html.skin-theme-clientpref-night .mw-logo-tagline,
+  html.skin-theme-clientpref-os .mw-logo-tagline,
+  html.skin-theme-clientpref-day .mw-logo-icon,
+  html.skin-theme-clientpref-night .mw-logo-icon,
+  html.skin-theme-clientpref-os .mw-logo-icon,
+  html.skin-theme-clientpref-day .vector-icon,
+  html.skin-theme-clientpref-night .vector-icon,
+  html.skin-theme-clientpref-os .vector-icon,
+  html.skin-theme-clientpref-day .vector-icon::before,
+  html.skin-theme-clientpref-night .vector-icon::before,
+  html.skin-theme-clientpref-os .vector-icon::before,
+  html.skin-theme-clientpref-day .vector-icon::after,
+  html.skin-theme-clientpref-night .vector-icon::after,
+  html.skin-theme-clientpref-os .vector-icon::after,
+  html.skin-theme-clientpref-day .cdx-icon,
+  html.skin-theme-clientpref-night .cdx-icon,
+  html.skin-theme-clientpref-os .cdx-icon,
+  html.skin-theme-clientpref-day [class*="mw-ui-icon"],
+  html.skin-theme-clientpref-night [class*="mw-ui-icon"],
+  html.skin-theme-clientpref-os [class*="mw-ui-icon"],
+  html.skin-theme-clientpref-day [class*="mw-ui-icon"]::before,
+  html.skin-theme-clientpref-night [class*="mw-ui-icon"]::before,
+  html.skin-theme-clientpref-os [class*="mw-ui-icon"]::before,
+  html.skin-theme-clientpref-day [class*="mw-ui-icon"]::after,
+  html.skin-theme-clientpref-night [class*="mw-ui-icon"]::after,
+  html.skin-theme-clientpref-os [class*="mw-ui-icon"]::after,
+  html.skin-theme-clientpref-day .oo-ui-iconElement-icon,
+  html.skin-theme-clientpref-night .oo-ui-iconElement-icon,
+  html.skin-theme-clientpref-os .oo-ui-iconElement-icon,
+  html.skin-theme-clientpref-day .oo-ui-indicatorElement-indicator,
+  html.skin-theme-clientpref-night .oo-ui-indicatorElement-indicator,
+  html.skin-theme-clientpref-os .oo-ui-indicatorElement-indicator,
+  html.skin-theme-clientpref-day .mw-echo-notifications-badge,
+  html.skin-theme-clientpref-night .mw-echo-notifications-badge,
+  html.skin-theme-clientpref-os .mw-echo-notifications-badge,
+  html.skin-theme-clientpref-day .mw-echo-notifications-badge::before,
+  html.skin-theme-clientpref-night .mw-echo-notifications-badge::before,
+  html.skin-theme-clientpref-os .mw-echo-notifications-badge::before,
+  html.skin-theme-clientpref-day .mw-echo-notifications-badge::after,
+  html.skin-theme-clientpref-night .mw-echo-notifications-badge::after,
+  html.skin-theme-clientpref-os .mw-echo-notifications-badge::after,
+  .skin-invert,
+  .skin-invert-image img,
+  .mw-logo,
+  .mw-logo-container,
   .mw-logo-wordmark,
   .mw-logo-tagline,
+  .mw-logo-icon,
+  .vector-icon,
+  .vector-icon::before,
+  .vector-icon::after,
+  .cdx-icon,
+  [class*="mw-ui-icon"],
+  [class*="mw-ui-icon"]::before,
+  [class*="mw-ui-icon"]::after,
+  .oo-ui-iconElement-icon,
+  .oo-ui-indicatorElement-indicator,
+  .mw-echo-notifications-badge,
+  .mw-echo-notifications-badge::before,
+  .mw-echo-notifications-badge::after,
+  .vector-dropdown-label::after,
+  .vector-menu-heading::after,
   .skin-minerva .branding-box img,
   .skin-minerva .minerva-icon,
-  .skin-minerva .mw-ui-icon::before
-    filter: none
+  .skin-minerva .mw-ui-icon::before {
+    filter: none !important;
+  }
+
+  .skin-minerva .mw-logo-wordmark {
+    color: ${t.textColor} !important;
+  }
 `;
 
-      const hoverBlock = btnCss.hover
+      const hoverCss = btnCss.hover
         ? `
   button:hover,
   .cdx-button:hover,
   input[type="submit"]:hover,
-  .mw-ui-button:hover${includeMinerva ? ',\n  .skin-minerva .page-actions-menu__list > li > a:hover,\n  .skin-minerva .page-actions-menu__list > li > button:hover' : ''}
-    ${toStylusProps(btnCss.hover)}
+  .mw-ui-button:hover${includeMinerva ? ',\n  .skin-minerva .page-actions-menu__list > li > a:hover,\n  .skin-minerva .page-actions-menu__list > li > button:hover' : ''} {
+    ${btnCss.hover}
+  }
 `
         : '';
 
-      const vectorTitlebarBranch = includeVector
+      const vectorTitlebarCss = includeVector
         ? `
-  .vector-page-titlebar
-    ${toStylusProps(titlebarParts.barCSS)}
+  .vector-page-titlebar {
+    ${titlebarParts.barCSS}
+  }
 
   .vector-page-titlebar h1#firstHeading,
-  .vector-page-titlebar .mw-first-heading
-    ${toStylusProps(titlebarParts.headingCSS)}
+  .vector-page-titlebar .mw-first-heading {
+    ${titlebarParts.headingCSS}
+  }
 
   .vector-sticky-header,
 `
         : '';
 
-      const minervaBranch = includeMinerva
+      const minervaCss = includeMinerva
         ? `
   .skin-minerva .heading-holder h1#firstHeading,
   .skin-minerva .heading-holder .mw-first-heading,
-  .skin-minerva main#content h1#firstHeading
-    ${toStylusProps(t.titlebarStyle === 'gem-stripe' ? 'background: #FFFFFF !important;' : titlebarBg)}
-    color: ${t.titlebarText} !important
-    padding: 4px 12px !important
-    border-bottom: 1px solid ${t.borderOuter} !important
+  .skin-minerva main#content h1#firstHeading {
+    ${t.titlebarStyle === 'gem-stripe' ? 'background: #FFFFFF !important;' : titlebarBg}
+    color: ${t.titlebarText} !important;
+    padding: 4px 12px !important;
+    border-bottom: 1px solid ${t.borderOuter} !important;
+  }
 
   .skin-minerva .page-actions-menu__list > li > a,
-  .skin-minerva .page-actions-menu__list > li > button
-    ${toStylusProps(btnCss.normal)}
+  .skin-minerva .page-actions-menu__list > li > button {
+    ${btnCss.normal}
+  }
 `
         : '';
 
-      const openstepExtra =
+      const openstepExtraCss =
         t.id === 'openstep'
           ? `
-  ::-webkit-scrollbar-track
-    background-color: #8E8E8E
-    background-image: repeating-conic-gradient(#A6A6A6 0% 25%, #7C7C7C 0% 50%)
-    background-size: 2px 2px
-    border: 1px solid #000000
+  ::-webkit-scrollbar-track {
+    background-color: #8E8E8E;
+    background-image: repeating-conic-gradient(#A6A6A6 0% 25%, #7C7C7C 0% 50%);
+    background-size: 2px 2px;
+    border: 1px solid #000000;
+  }
 
-  .vector-menu-tabs .mw-list-item:not(.selected):not(.mw-watchlink) > a:not(.cdx-button)
-    background: linear-gradient(180deg, #B2B2B2 0%, #989898 100%) !important
+  .vector-menu-tabs .mw-list-item:not(.selected):not(.mw-watchlink) > a:not(.cdx-button) {
+    background: linear-gradient(180deg, #B2B2B2 0%, #989898 100%) !important;
+  }
 
-  .vector-menu-tabs .mw-list-item.selected:not(.mw-watchlink) > a:not(.cdx-button)
-    background: linear-gradient(180deg, #E2E2E4 0%, #D8D8DC 100%) !important
-    border-top: 2px solid #0FD482 !important
-    box-shadow: inset 0 1px 0 #0FD482, inset 1px 0 0 #FFFFFF, inset -1px 0 0 #6A6A6A !important
+  .vector-menu-tabs .mw-list-item.selected:not(.mw-watchlink) > a:not(.cdx-button) {
+    background: linear-gradient(180deg, #E2E2E4 0%, #D8D8DC 100%) !important;
+    border-top: 2px solid #0FD482 !important;
+    box-shadow: inset 0 1px 0 #0FD482, inset 1px 0 0 #FFFFFF, inset -1px 0 0 #6A6A6A !important;
+  }
 `
           : '';
 
-      return `${keyword} osTheme == "${t.id}"
+      return `${prefix} osTheme == "${t.id}" {
+@css {
   /* ${t.name} (${t.year}, ${t.vendor}) */
-  :root, html.skin-theme-clientpref-day, html.skin-theme-clientpref-night, html.skin-theme-clientpref-os
-    --os-desktop-bg: ${t.desktopBg}
-    --os-window-bg: ${t.windowBg}
-    --os-surface-bg: ${t.surfaceBg}
-    --os-surface-alt: ${t.surfaceAltBg}
-    --os-text: ${t.textColor}
-    --os-text-muted: ${t.textMuted}
-    --os-heading: ${t.headingColor}
-    --os-link: ${t.linkColor}
-    --os-link-visited: ${t.linkVisited}
-    --os-accent: ${t.accentColor}
-    --os-accent-text: ${t.accentText}
-    --os-titlebar-bg: ${t.titlebarBg}
-    --os-titlebar-end: ${t.titlebarBgEnd}
-    --os-titlebar-text: ${t.titlebarText}
-    --os-border-light: ${t.borderLight}
-    --os-border-dark: ${t.borderDark}
-    --os-border-outer: ${t.borderOuter}
-    --os-border-width: ${t.borderWidth}
-    --os-radius: ${t.borderRadius}
-    --os-btn-radius: ${t.buttonRadius ?? t.borderRadius}
-    --os-ui-font: unquote('${fonts.ui.replace(/'/g, "\\'")}')
-    --os-article-font: unquote('${fonts.article.replace(/'/g, "\\'")}')
-    --os-mono-font: unquote('${fonts.mono.replace(/'/g, "\\'")}')
-    --os-bevel-outset: inset 1px 1px 0 ${t.borderLight}, inset -1px -1px 0 ${t.borderDark}, 0 0 0 1px ${t.borderOuter}
-    --os-bevel-inset: inset 1px 1px 0 ${t.borderDark}, inset -1px -1px 0 ${t.borderLight}, 0 0 0 1px ${t.borderOuter}
+  :root,
+  html.skin-theme-clientpref-day,
+  html.skin-theme-clientpref-night,
+  html.skin-theme-clientpref-os,
+  html.skin-theme-clientpref-day.skin-theme-clientpref-day,
+  html.skin-theme-clientpref-night.skin-theme-clientpref-night,
+  html.skin-theme-clientpref-os.skin-theme-clientpref-os,
+  html.skin-theme-clientpref-night body,
+  html.skin-theme-clientpref-os body {
+    color-scheme: ${darkTheme ? 'dark' : 'light'} !important;
+    --os-desktop-bg: ${t.desktopBg};
+    --os-window-bg: ${t.windowBg};
+    --os-surface-bg: ${t.surfaceBg};
+    --os-surface-alt: ${t.surfaceAltBg};
+    --os-text: ${t.textColor};
+    --os-text-muted: ${t.textMuted};
+    --os-heading: ${t.headingColor};
+    --os-link: ${t.linkColor};
+    --os-link-visited: ${t.linkVisited};
+    --os-accent: ${t.accentColor};
+    --os-accent-text: ${t.accentText};
+    --os-titlebar-bg: ${t.titlebarBg};
+    --os-titlebar-end: ${t.titlebarBgEnd};
+    --os-titlebar-text: ${t.titlebarText};
+    --os-border-light: ${t.borderLight};
+    --os-border-dark: ${t.borderDark};
+    --os-border-outer: ${t.borderOuter};
+    --os-border-width: ${t.borderWidth};
+    --os-radius: ${t.borderRadius};
+    --os-btn-radius: ${t.buttonRadius ?? t.borderRadius};
+    --os-ui-font: ${fonts.ui};
+    --os-article-font: ${fonts.article};
+    --os-mono-font: ${fonts.mono};
+    --os-bevel-outset: inset 1px 1px 0 ${t.borderLight}, inset -1px -1px 0 ${t.borderDark}, 0 0 0 1px ${t.borderOuter};
+    --os-bevel-inset: inset 1px 1px 0 ${t.borderDark}, inset -1px -1px 0 ${t.borderLight}, 0 0 0 1px ${t.borderOuter};
+    --color-destructive: ${darkTheme ? '#f87171' : '#b91c1c'};
+    --color-link-red: ${darkTheme ? '#f87171' : '#b91c1c'};
+    --color-link-red--visited: ${darkTheme ? '#fca5a5' : '#991b1b'};
+  }
 
-  body
-    ${toStylusProps(desktopBg)}
-${darkLogoBlock}${vectorTitlebarBranch}  table.infobox .infobox-above,
+  body {
+    ${desktopBg}
+  }
+${darkLogoCss}${vectorTitlebarCss}  table.infobox .infobox-above,
   table.infobox th.infobox-header,
-  table.infobox caption
-    ${toStylusProps(titlebarBg)}
-    color: ${t.titlebarText} !important
-${minervaBranch}
+  table.infobox caption {
+    ${titlebarBg}
+    color: ${t.titlebarText} !important;
+  }
+${minervaCss}
   button,
   .cdx-button,
   input[type="submit"],
-  .mw-ui-button
-    ${toStylusProps(btnCss.normal)}
+  .mw-ui-button {
+    ${btnCss.normal}
+  }
 
   button:active,
   .cdx-button:active,
-  input[type="submit"]:active${includeMinerva ? ',\n  .skin-minerva .page-actions-menu__list > li > a:active,\n  .skin-minerva .page-actions-menu__list > li > button:active' : ''}
-    ${toStylusProps(btnCss.active)}
-    transform: translate(1px, 1px)
-${hoverBlock}${openstepExtra}`;
+  input[type="submit"]:active${includeMinerva ? ',\n  .skin-minerva .page-actions-menu__list > li > a:active,\n  .skin-minerva .page-actions-menu__list > li > button:active' : ''} {
+    ${btnCss.active}
+    transform: translate(1px, 1px);
+  }
+${hoverCss}${openstepExtraCss}
+}
+`;
     })
     .join('\n');
 
   const sharedCss = buildSharedWikipediaRules(selectedTheme, options, false, true);
 
   return `/* ==UserStyle==
-@name           RetroOS Wikipedia — 90s Operating System Suite
-@namespace      github.com/retro-os-wikistyle
-@version        1.1.0
+@name           RetroWikiOS — 90s Operating System Suite
+@namespace      github.com/retro-wiki-os
+@version        1.2.0
 @description    Transform Wikipedia (Vector 2022 & MinervaNeue) into classic 90s & early-2000s desktop GUIs (BeOS, Win9x, Win2k, Win3.11, OS/2, AmigaOS 3.9, NeXTSTEP, OPENSTEP, Window Maker, Mac OS 8.5, OSF/Motif, CDE, FVWM2, TWM, Atari TOS, JavaOS, Bluecurve, Blackbox, Openbox, KDE 1.1.2, and more).
 @author         RetroWikiOS Studio
 @preprocessor   stylus
@@ -2014,19 +2439,28 @@ ${sharedCss}
 
 /* --- Dynamic Retro OS Theme Selection (Stylus @var) --- */
 ${themeBranches}
+}
 
-if scanlines
-  body::after
-    content: ""
-    position: fixed
-    inset: 0
-    pointer-events: none
-    z-index: 99999
-    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.055) 2px, rgba(0,0,0,0.055) 4px)
+if scanlines {
+@css {
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99999;
+    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.055) 2px, rgba(0, 0, 0, 0.055) 4px);
+  }
+}
+}
 
-if underlineLinks
-  .mw-parser-output a
-    text-decoration: underline !important
+if underlineLinks {
+@css {
+  .mw-parser-output a {
+    text-decoration: underline !important;
+  }
+}
+}
 }
 `;
 }
