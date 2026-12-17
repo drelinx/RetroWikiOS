@@ -607,6 +607,270 @@ function buildTitlebarHeadingCSS(theme: OSTheme): { barCSS: string; headingCSS: 
   };
 }
 
+function getDarkIconAccentFilter(theme: OSTheme): string {
+  if (theme.id === 'fvwm') {
+    return 'brightness(0) invert(0.68) sepia(1) saturate(5.5) hue-rotate(96deg) brightness(0.95)';
+  }
+  if (theme.id === 'blackbox') {
+    return 'brightness(0) invert(0.72) sepia(1) saturate(3.2) hue-rotate(186deg) brightness(0.92)';
+  }
+  return 'brightness(0) invert(0.9)';
+}
+
+function isDarkActiveButtonTheme(theme: OSTheme): boolean {
+  return (
+    theme.buttonStyle === 'beos' ||
+    theme.buttonStyle === 'platinum' ||
+    theme.buttonStyle === 'amiga39' ||
+    theme.buttonStyle === 'ataritos' ||
+    theme.buttonStyle === 'fvwm2'
+  );
+}
+
+function withClientPrefPrefixes(
+  selectors: string[],
+  isScopedPreview: boolean,
+  scopePrefix: string
+): string {
+  const out: string[] = [];
+  if (!isScopedPreview) {
+    for (const sel of selectors) {
+      out.push(`html.skin-theme-clientpref-day ${sel}`);
+      out.push(`html.skin-theme-clientpref-night ${sel}`);
+      out.push(`html.skin-theme-clientpref-os ${sel}`);
+    }
+  }
+  for (const sel of selectors) {
+    out.push(`${scopePrefix}${scopePrefix ? ' ' : ''}${sel}`);
+  }
+  return out.join(',\n');
+}
+
+function buildThemeIconAndLogoCSS(
+  theme: OSTheme,
+  options: GeneratorOptions,
+  isScopedPreview: boolean
+): string {
+  const scopePrefix = isScopedPreview ? '.wiki-preview-scope' : '';
+  const darkChrome = isDarkHex(theme.windowBg);
+  const includeMinerva = options.skinTarget === 'both' || options.skinTarget === 'minerva-neue';
+
+  if (darkChrome) {
+    const darkAccentFilter = getDarkIconAccentFilter(theme);
+    const keepUninverted = [
+      '.mw-logo-container',
+      '.mw-logo',
+      ...(includeMinerva ? ['.skin-minerva .branding-box'] : []),
+    ];
+    const wordmarkTargets = [
+      '.mw-logo-wordmark',
+      '.mw-logo-tagline',
+      ...(includeMinerva ? ['.skin-minerva .branding-box img'] : []),
+    ];
+    const accentedIconTargets = [
+      '.oo-ui-iconElement-icon',
+      '.oo-ui-indicatorElement-indicator',
+      '.vector-icon',
+      '.cdx-icon',
+      ...(includeMinerva
+        ? ['.skin-minerva .minerva-icon', '.skin-minerva .mw-ui-icon::before']
+        : []),
+    ];
+    const stickyHeaderBtnIcons = [
+      '.vector-sticky-header button .vector-icon',
+      '.vector-sticky-header .cdx-button .vector-icon',
+      '.vector-sticky-header a.cdx-button .vector-icon',
+      '.vector-sticky-header .mw-ui-button .vector-icon',
+      '.vector-sticky-header .vector-dropdown-label .vector-icon',
+      '.vector-sticky-header .vector-sticky-header-icons .vector-icon',
+      '.vector-sticky-header button .cdx-icon',
+      '.vector-sticky-header .cdx-button .cdx-icon',
+    ];
+    const activeBtnIcons = [
+      'button:active .vector-icon',
+      '.cdx-button:active .vector-icon',
+      '.mw-ui-button:active .vector-icon',
+      'button:active .cdx-icon',
+      '.cdx-button:active .cdx-icon',
+    ];
+
+    return `
+${withClientPrefPrefixes(keepUninverted, isScopedPreview, scopePrefix)} {
+  filter: none !important;
+}
+
+${withClientPrefPrefixes(wordmarkTargets, isScopedPreview, scopePrefix)} {
+  filter: invert(1) brightness(1.8) !important;
+}
+
+${withClientPrefPrefixes(accentedIconTargets, isScopedPreview, scopePrefix)} {
+  opacity: 1 !important;
+  filter: ${darkAccentFilter} !important;
+}
+
+${scopePrefix} .vector-icon,
+${scopePrefix} .cdx-icon,
+${scopePrefix} .vector-header .vector-icon,
+${scopePrefix} .vector-user-links .vector-icon,
+${scopePrefix} .mw-echo-notifications-badge .vector-icon,
+${scopePrefix} button .vector-icon,
+${scopePrefix} .cdx-button .vector-icon,
+${scopePrefix} .mw-ui-button .vector-icon,
+${scopePrefix} .vector-dropdown-label .vector-icon {
+  color: ${theme.textColor} !important;
+}
+
+${scopePrefix} a:not(.cdx-button):not(.mw-ui-button) .vector-icon,
+${scopePrefix} .mw-watchlink .vector-icon,
+${scopePrefix} .vector-menu-content-list a:not(.cdx-button) .vector-icon,
+${scopePrefix} .cdx-button--action-progressive .vector-icon,
+${scopePrefix} .vector-icon.mw-ui-icon-language-progressive,
+${scopePrefix} .vector-icon.mw-ui-icon-wikimedia-language-progressive {
+  color: ${theme.linkColor} !important;
+}
+
+${scopePrefix} .cdx-text-input__icon,
+${scopePrefix} .vector-search-box-input ~ .cdx-text-input__icon {
+  color: ${theme.textMuted} !important;
+  filter: ${darkAccentFilter} !important;
+}
+${
+  theme.id === 'fvwm'
+    ? `
+${withClientPrefPrefixes(['.vector-sticky-header .vector-icon'], isScopedPreview, scopePrefix)} {
+  color: ${theme.titlebarText} !important;
+  filter: brightness(0) !important;
+}
+
+${withClientPrefPrefixes(stickyHeaderBtnIcons, isScopedPreview, scopePrefix)} {
+  color: ${theme.textColor} !important;
+  filter: ${darkAccentFilter} !important;
+}
+
+${withClientPrefPrefixes(activeBtnIcons, isScopedPreview, scopePrefix)} {
+  color: #000000 !important;
+  filter: brightness(0) !important;
+}`
+    : `
+${withClientPrefPrefixes(stickyHeaderBtnIcons, isScopedPreview, scopePrefix)} {
+  color: ${theme.textColor} !important;
+  filter: ${darkAccentFilter} !important;
+}`
+}
+${
+  includeMinerva
+    ? `
+${scopePrefix} .skin-minerva .mw-logo-wordmark {
+  color: ${theme.textColor} !important;
+}`
+    : ''
+}`;
+  }
+
+  // Light OS themes: keep Wikipedia chrome un-inverted and force all icons inside buttons to dark ink
+  const uninvertedTargets = [
+    '.skin-invert',
+    '.skin-invert-image img',
+    '.mw-logo',
+    '.mw-logo-container',
+    '.mw-logo-wordmark',
+    '.mw-logo-tagline',
+    '.mw-logo-icon',
+    '.oo-ui-iconElement-icon',
+    '.oo-ui-indicatorElement-indicator',
+    '.mw-echo-notifications-badge',
+    '.mw-echo-notifications-badge::before',
+    '.mw-echo-notifications-badge::after',
+    '.vector-dropdown-label::after',
+    '.vector-menu-heading::after',
+    ...(includeMinerva
+      ? [
+          '.skin-minerva .skin-invert',
+          '.skin-minerva .branding-box',
+          '.skin-minerva .branding-box img',
+        ]
+      : []),
+  ];
+  const baseVectorIconTargets = ['.vector-icon', '.cdx-icon'];
+  const darkButtonIconTargets = [
+    'button .vector-icon',
+    '.cdx-button .vector-icon',
+    'a.cdx-button .vector-icon',
+    '.mw-ui-button .vector-icon',
+    '.vector-dropdown-label .vector-icon',
+    '.vector-header .vector-icon',
+    '.vector-user-links .vector-icon',
+    '.mw-echo-notifications-badge .vector-icon',
+    '.vector-sticky-header button .vector-icon',
+    '.vector-sticky-header .cdx-button .vector-icon',
+    '.vector-sticky-header a.cdx-button .vector-icon',
+    '.vector-sticky-header .mw-ui-button .vector-icon',
+    '.vector-sticky-header .vector-dropdown-label .vector-icon',
+    '.vector-sticky-header .vector-sticky-header-icons .vector-icon',
+    'button .cdx-icon',
+    '.cdx-button .cdx-icon',
+    '.vector-sticky-header .cdx-icon',
+    ...(includeMinerva
+      ? [
+          '.skin-minerva .minerva-icon',
+          '.skin-minerva .mw-ui-icon::before',
+          '.skin-minerva .cdx-icon',
+        ]
+      : []),
+  ];
+  const activeBtnIcons = [
+    'button:active .vector-icon',
+    '.cdx-button:active .vector-icon',
+    '.mw-ui-button:active .vector-icon',
+    'button:active .cdx-icon',
+    '.cdx-button:active .cdx-icon',
+    '.vector-sticky-header button:active .vector-icon',
+    '.vector-sticky-header .cdx-button:active .vector-icon',
+    '.vector-sticky-header a.cdx-button:active .vector-icon',
+  ];
+  const darkActive = isDarkActiveButtonTheme(theme);
+
+  return `
+${withClientPrefPrefixes(uninvertedTargets, isScopedPreview, scopePrefix)} {
+  filter: none !important;
+}
+
+${withClientPrefPrefixes(baseVectorIconTargets, isScopedPreview, scopePrefix)} {
+  opacity: 1 !important;
+  filter: none !important;
+  color: ${theme.textColor} !important;
+}
+
+${scopePrefix} a:not(.cdx-button):not(.mw-ui-button) .vector-icon,
+${scopePrefix} .mw-watchlink > a:not(.cdx-button) .vector-icon,
+${scopePrefix} .vector-menu-content-list a:not(.cdx-button) .vector-icon {
+  color: ${theme.linkColor} !important;
+}
+
+${withClientPrefPrefixes(darkButtonIconTargets, isScopedPreview, scopePrefix)} {
+  color: ${theme.textColor} !important;
+  filter: brightness(0) invert(0.08) !important;
+}
+
+${withClientPrefPrefixes(['.cdx-text-input__icon', '.vector-search-box-input ~ .cdx-text-input__icon'], isScopedPreview, scopePrefix)} {
+  color: ${theme.textMuted} !important;
+  filter: brightness(0) invert(0.32) !important;
+}
+
+${withClientPrefPrefixes(activeBtnIcons, isScopedPreview, scopePrefix)} {
+  color: ${darkActive ? '#FFFFFF' : theme.textColor} !important;
+  filter: ${darkActive ? 'brightness(0) invert(1)' : 'brightness(0) invert(0.08)'} !important;
+}
+${
+  includeMinerva
+    ? `
+${scopePrefix} .skin-minerva .mw-logo-wordmark {
+  color: ${theme.textColor} !important;
+}`
+    : ''
+}`;
+}
+
 function buildSharedWikipediaRules(
   theme: OSTheme,
   options: GeneratorOptions,
@@ -798,183 +1062,20 @@ ${scopePrefix} .vector-sticky-header {
 }
 
 ${
-  isDynamicStylusBundle
-    ? ''
-    : darkChrome
-    ? `
-${
-  isScopedPreview
-    ? ''
-    : `html.skin-theme-clientpref-day .mw-logo-container,
-html.skin-theme-clientpref-night .mw-logo-container,
-html.skin-theme-clientpref-os .mw-logo-container,
-html.skin-theme-clientpref-day .mw-logo,
-html.skin-theme-clientpref-night .mw-logo,
-html.skin-theme-clientpref-os .mw-logo,
-`
-}${scopePrefix} .mw-logo-container,
-${scopePrefix} .mw-logo {
-  filter: none !important;
-}
-
-${
-  isScopedPreview
-    ? ''
-    : `html.skin-theme-clientpref-day .mw-logo-wordmark,
-html.skin-theme-clientpref-night .mw-logo-wordmark,
-html.skin-theme-clientpref-os .mw-logo-wordmark,
-html.skin-theme-clientpref-day .mw-logo-tagline,
-html.skin-theme-clientpref-night .mw-logo-tagline,
-html.skin-theme-clientpref-os .mw-logo-tagline,
-html.skin-theme-clientpref-day .oo-ui-iconElement-icon,
-html.skin-theme-clientpref-night .oo-ui-iconElement-icon,
-html.skin-theme-clientpref-os .oo-ui-iconElement-icon,
-html.skin-theme-clientpref-day .oo-ui-indicatorElement-indicator,
-html.skin-theme-clientpref-night .oo-ui-indicatorElement-indicator,
-html.skin-theme-clientpref-os .oo-ui-indicatorElement-indicator,
-`
-}${scopePrefix} .mw-logo-wordmark,
-${scopePrefix} .mw-logo-tagline,
-${scopePrefix} .oo-ui-iconElement-icon,
-${scopePrefix} .oo-ui-indicatorElement-indicator {
-  filter: invert(1) brightness(1.8) !important;
-}`
-    : `
-${
-  isScopedPreview
-    ? ''
-    : `html.skin-theme-clientpref-day .skin-invert,
-html.skin-theme-clientpref-night .skin-invert,
-html.skin-theme-clientpref-os .skin-invert,
-html.skin-theme-clientpref-day .skin-invert-image img,
-html.skin-theme-clientpref-night .skin-invert-image img,
-html.skin-theme-clientpref-os .skin-invert-image img,
-html.skin-theme-clientpref-day .mw-logo,
-html.skin-theme-clientpref-night .mw-logo,
-html.skin-theme-clientpref-os .mw-logo,
-html.skin-theme-clientpref-day .mw-logo-container,
-html.skin-theme-clientpref-night .mw-logo-container,
-html.skin-theme-clientpref-os .mw-logo-container,
-html.skin-theme-clientpref-day .mw-logo-wordmark,
-html.skin-theme-clientpref-night .mw-logo-wordmark,
-html.skin-theme-clientpref-os .mw-logo-wordmark,
-html.skin-theme-clientpref-day .mw-logo-tagline,
-html.skin-theme-clientpref-night .mw-logo-tagline,
-html.skin-theme-clientpref-os .mw-logo-tagline,
-html.skin-theme-clientpref-day .mw-logo-icon,
-html.skin-theme-clientpref-night .mw-logo-icon,
-html.skin-theme-clientpref-os .mw-logo-icon,
-html.skin-theme-clientpref-day [class*="mw-ui-icon"],
-html.skin-theme-clientpref-night [class*="mw-ui-icon"],
-html.skin-theme-clientpref-os [class*="mw-ui-icon"],
-html.skin-theme-clientpref-day [class*="mw-ui-icon"]::before,
-html.skin-theme-clientpref-night [class*="mw-ui-icon"]::before,
-html.skin-theme-clientpref-os [class*="mw-ui-icon"]::before,
-html.skin-theme-clientpref-day [class*="mw-ui-icon"]::after,
-html.skin-theme-clientpref-night [class*="mw-ui-icon"]::after,
-html.skin-theme-clientpref-os [class*="mw-ui-icon"]::after,
-html.skin-theme-clientpref-day .oo-ui-iconElement-icon,
-html.skin-theme-clientpref-night .oo-ui-iconElement-icon,
-html.skin-theme-clientpref-os .oo-ui-iconElement-icon,
-html.skin-theme-clientpref-day .oo-ui-indicatorElement-indicator,
-html.skin-theme-clientpref-night .oo-ui-indicatorElement-indicator,
-html.skin-theme-clientpref-os .oo-ui-indicatorElement-indicator,
-html.skin-theme-clientpref-day .mw-echo-notifications-badge,
-html.skin-theme-clientpref-night .mw-echo-notifications-badge,
-html.skin-theme-clientpref-os .mw-echo-notifications-badge,
-html.skin-theme-clientpref-day .mw-echo-notifications-badge::before,
-html.skin-theme-clientpref-night .mw-echo-notifications-badge::before,
-html.skin-theme-clientpref-os .mw-echo-notifications-badge::before,
-html.skin-theme-clientpref-day .mw-echo-notifications-badge::after,
-html.skin-theme-clientpref-night .mw-echo-notifications-badge::after,
-html.skin-theme-clientpref-os .mw-echo-notifications-badge::after,
-`
-}${scopePrefix} .skin-invert,
-${scopePrefix} .skin-invert-image img,
-${scopePrefix} .mw-logo,
-${scopePrefix} .mw-logo-container,
-${scopePrefix} .mw-logo-wordmark,
-${scopePrefix} .mw-logo-tagline,
-${scopePrefix} .mw-logo-icon,
-${scopePrefix} [class*="mw-ui-icon"],
-${scopePrefix} [class*="mw-ui-icon"]::before,
-${scopePrefix} [class*="mw-ui-icon"]::after,
-${scopePrefix} .oo-ui-iconElement-icon,
-${scopePrefix} .oo-ui-indicatorElement-indicator,
-${scopePrefix} .mw-echo-notifications-badge,
-${scopePrefix} .mw-echo-notifications-badge::before,
-${scopePrefix} .mw-echo-notifications-badge::after,
-${scopePrefix} .vector-dropdown-label::after,
-${scopePrefix} .vector-menu-heading::after {
-  filter: none !important;
-}`
-}
-
-${
-  isScopedPreview
-    ? ''
-    : `html.skin-theme-clientpref-day .vector-icon,
-html.skin-theme-clientpref-night .vector-icon,
-html.skin-theme-clientpref-os .vector-icon,
-html.skin-theme-clientpref-day .vector-icon::before,
-html.skin-theme-clientpref-night .vector-icon::before,
-html.skin-theme-clientpref-os .vector-icon::before,
-html.skin-theme-clientpref-day .vector-icon::after,
-html.skin-theme-clientpref-night .vector-icon::after,
-html.skin-theme-clientpref-os .vector-icon::after,
-html.skin-theme-clientpref-day .cdx-icon,
-html.skin-theme-clientpref-night .cdx-icon,
-html.skin-theme-clientpref-os .cdx-icon,
-`
-}${scopePrefix} .vector-icon,
-${scopePrefix} .vector-icon::before,
-${scopePrefix} .vector-icon::after,
-${scopePrefix} .cdx-icon {
-  opacity: 1 !important;
-  filter: none !important;
-}
-
-${scopePrefix} .vector-icon,
-${scopePrefix} .cdx-icon,
-${scopePrefix} .vector-header .vector-icon,
-${scopePrefix} .vector-user-links .vector-icon,
-${scopePrefix} .mw-echo-notifications-badge .vector-icon {
-  color: var(--os-text) !important;
-}
-
-${scopePrefix} a:not(.cdx-button) .vector-icon,
-${scopePrefix} .mw-watchlink .vector-icon,
-${scopePrefix} .vector-menu-content-list a:not(.cdx-button) .vector-icon,
-${scopePrefix} .cdx-button--action-progressive .vector-icon,
-${scopePrefix} .vector-icon.mw-ui-icon-language-progressive,
-${scopePrefix} .vector-icon.mw-ui-icon-wikimedia-language-progressive {
-  color: var(--os-link) !important;
-}
-
-${scopePrefix} button .vector-icon,
-${scopePrefix} .cdx-button:not(.cdx-button--action-progressive) .vector-icon,
-${scopePrefix} button:active .vector-icon,
-${scopePrefix} .cdx-button:active .vector-icon,
-${scopePrefix} button:active .cdx-icon,
-${scopePrefix} .cdx-button:active .cdx-icon {
-  color: currentColor !important;
-}
-
-${scopePrefix} .vector-sticky-header .vector-icon {
-  color: var(--os-titlebar-text) !important;
-}
-
-${scopePrefix} .vector-sticky-header .cdx-button .vector-icon {
-  color: currentColor !important;
+  isDynamicStylusBundle ? '' : buildThemeIconAndLogoCSS(theme, options, isScopedPreview)
 }
 
 ${scopePrefix} .vector-page-titlebar #p-lang-btn .vector-dropdown-label {
   color: var(--os-text) !important;
 }
 
-${scopePrefix} .cdx-text-input__icon,
+${
+  isDynamicStylusBundle
+    ? `${scopePrefix} .cdx-text-input__icon,
 ${scopePrefix} .vector-search-box-input ~ .cdx-text-input__icon {
   color: var(--os-text-muted) !important;
+}`
+    : ''
 }
 
 ${scopePrefix} .vector-menu-heading,
@@ -1062,10 +1163,35 @@ ${scopePrefix} .vector-pinnable-header-toggle-button {
   line-height: 1.3 !important;
 }
 
-${scopePrefix} .vector-toc .vector-toc-list-item-active > .vector-toc-link {
+${withClientPrefPrefixes(
+  [
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link',
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link:link',
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link:visited',
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link:hover',
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link:focus',
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link:active',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
   background: var(--os-accent) !important;
   color: var(--os-accent-text) !important;
   padding: 2px 6px !important;
+  border-radius: var(--os-radius) !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link .vector-toc-text',
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link .vector-toc-numb',
+    '.vector-toc .vector-toc-list-item-active > .vector-toc-link *',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  color: var(--os-accent-text) !important;
+  background: transparent !important;
 }
 
 /* --- Center Article Window (.mw-content-container stays unpadded wrapper) --- */
@@ -1433,73 +1559,6 @@ ${scopePrefix} .skin-minerva .minerva-header .cdx-button--icon-only {
   align-items: center !important;
   justify-content: center !important;
   box-sizing: border-box !important;
-}
-
-${
-  isDynamicStylusBundle
-    ? ''
-    : darkChrome
-    ? `
-${
-  isScopedPreview
-    ? ''
-    : `html.skin-theme-clientpref-day .skin-minerva .branding-box,
-html.skin-theme-clientpref-night .skin-minerva .branding-box,
-html.skin-theme-clientpref-os .skin-minerva .branding-box,
-`
-}${scopePrefix} .skin-minerva .branding-box {
-  filter: none !important;
-}
-
-${
-  isScopedPreview
-    ? ''
-    : `html.skin-theme-clientpref-day .skin-minerva .branding-box img,
-html.skin-theme-clientpref-night .skin-minerva .branding-box img,
-html.skin-theme-clientpref-os .skin-minerva .branding-box img,
-html.skin-theme-clientpref-day .skin-minerva .minerva-icon,
-html.skin-theme-clientpref-night .skin-minerva .minerva-icon,
-html.skin-theme-clientpref-os .skin-minerva .minerva-icon,
-html.skin-theme-clientpref-day .skin-minerva .mw-ui-icon::before,
-html.skin-theme-clientpref-night .skin-minerva .mw-ui-icon::before,
-html.skin-theme-clientpref-os .skin-minerva .mw-ui-icon::before,
-`
-}${scopePrefix} .skin-minerva .branding-box img,
-${scopePrefix} .skin-minerva .minerva-icon,
-${scopePrefix} .skin-minerva .mw-ui-icon::before {
-  filter: invert(1) brightness(1.8) !important;
-}`
-    : `
-${
-  isScopedPreview
-    ? ''
-    : `html.skin-theme-clientpref-day .skin-minerva .skin-invert,
-html.skin-theme-clientpref-night .skin-minerva .skin-invert,
-html.skin-theme-clientpref-os .skin-minerva .skin-invert,
-html.skin-theme-clientpref-day .skin-minerva .branding-box,
-html.skin-theme-clientpref-night .skin-minerva .branding-box,
-html.skin-theme-clientpref-os .skin-minerva .branding-box,
-html.skin-theme-clientpref-day .skin-minerva .branding-box img,
-html.skin-theme-clientpref-night .skin-minerva .branding-box img,
-html.skin-theme-clientpref-os .skin-minerva .branding-box img,
-html.skin-theme-clientpref-day .skin-minerva .minerva-icon,
-html.skin-theme-clientpref-night .skin-minerva .minerva-icon,
-html.skin-theme-clientpref-os .skin-minerva .minerva-icon,
-html.skin-theme-clientpref-day .skin-minerva .minerva-icon::before,
-html.skin-theme-clientpref-night .skin-minerva .minerva-icon::before,
-html.skin-theme-clientpref-os .skin-minerva .minerva-icon::before,
-html.skin-theme-clientpref-day .skin-minerva .mw-ui-icon::before,
-html.skin-theme-clientpref-night .skin-minerva .mw-ui-icon::before,
-html.skin-theme-clientpref-os .skin-minerva .mw-ui-icon::before,
-`
-}${scopePrefix} .skin-minerva .skin-invert,
-${scopePrefix} .skin-minerva .branding-box,
-${scopePrefix} .skin-minerva .branding-box img,
-${scopePrefix} .skin-minerva .minerva-icon,
-${scopePrefix} .skin-minerva .minerva-icon::before,
-${scopePrefix} .skin-minerva .mw-ui-icon::before {
-  filter: none !important;
-}`
 }
 
 ${scopePrefix} .skin-minerva .mw-logo-wordmark,
@@ -2140,142 +2199,7 @@ ${cssBody}
       const btnCss = getButtonSurfaceCSS(t);
       const darkTheme = isDarkHex(t.windowBg);
 
-      const darkLogoCss = darkTheme
-        ? `
-  html.skin-theme-clientpref-day .mw-logo-container,
-  html.skin-theme-clientpref-night .mw-logo-container,
-  html.skin-theme-clientpref-os .mw-logo-container,
-  html.skin-theme-clientpref-day .mw-logo,
-  html.skin-theme-clientpref-night .mw-logo,
-  html.skin-theme-clientpref-os .mw-logo,
-  .mw-logo-container,
-  .mw-logo {
-    filter: none !important;
-  }
-
-  html.skin-theme-clientpref-day .mw-logo-wordmark,
-  html.skin-theme-clientpref-night .mw-logo-wordmark,
-  html.skin-theme-clientpref-os .mw-logo-wordmark,
-  html.skin-theme-clientpref-day .mw-logo-tagline,
-  html.skin-theme-clientpref-night .mw-logo-tagline,
-  html.skin-theme-clientpref-os .mw-logo-tagline,
-  html.skin-theme-clientpref-day .oo-ui-iconElement-icon,
-  html.skin-theme-clientpref-night .oo-ui-iconElement-icon,
-  html.skin-theme-clientpref-os .oo-ui-iconElement-icon,
-  html.skin-theme-clientpref-day .oo-ui-indicatorElement-indicator,
-  html.skin-theme-clientpref-night .oo-ui-indicatorElement-indicator,
-  html.skin-theme-clientpref-os .oo-ui-indicatorElement-indicator,
-  .mw-logo-wordmark,
-  .mw-logo-tagline,
-  .oo-ui-iconElement-icon,
-  .oo-ui-indicatorElement-indicator,
-  .skin-minerva .branding-box img,
-  .skin-minerva .minerva-icon,
-  .skin-minerva .mw-ui-icon::before {
-    filter: invert(1) brightness(1.8) !important;
-  }
-
-  html.skin-theme-clientpref-day .vector-icon,
-  html.skin-theme-clientpref-night .vector-icon,
-  html.skin-theme-clientpref-os .vector-icon,
-  .vector-icon,
-  .cdx-icon {
-    filter: none !important;
-  }
-
-  .skin-minerva .mw-logo-wordmark {
-    color: ${t.textColor} !important;
-  }
-`
-        : `
-  html.skin-theme-clientpref-day .skin-invert,
-  html.skin-theme-clientpref-night .skin-invert,
-  html.skin-theme-clientpref-os .skin-invert,
-  html.skin-theme-clientpref-day .skin-invert-image img,
-  html.skin-theme-clientpref-night .skin-invert-image img,
-  html.skin-theme-clientpref-os .skin-invert-image img,
-  html.skin-theme-clientpref-day .mw-logo,
-  html.skin-theme-clientpref-night .mw-logo,
-  html.skin-theme-clientpref-os .mw-logo,
-  html.skin-theme-clientpref-day .mw-logo-container,
-  html.skin-theme-clientpref-night .mw-logo-container,
-  html.skin-theme-clientpref-os .mw-logo-container,
-  html.skin-theme-clientpref-day .mw-logo-wordmark,
-  html.skin-theme-clientpref-night .mw-logo-wordmark,
-  html.skin-theme-clientpref-os .mw-logo-wordmark,
-  html.skin-theme-clientpref-day .mw-logo-tagline,
-  html.skin-theme-clientpref-night .mw-logo-tagline,
-  html.skin-theme-clientpref-os .mw-logo-tagline,
-  html.skin-theme-clientpref-day .mw-logo-icon,
-  html.skin-theme-clientpref-night .mw-logo-icon,
-  html.skin-theme-clientpref-os .mw-logo-icon,
-  html.skin-theme-clientpref-day .vector-icon,
-  html.skin-theme-clientpref-night .vector-icon,
-  html.skin-theme-clientpref-os .vector-icon,
-  html.skin-theme-clientpref-day .vector-icon::before,
-  html.skin-theme-clientpref-night .vector-icon::before,
-  html.skin-theme-clientpref-os .vector-icon::before,
-  html.skin-theme-clientpref-day .vector-icon::after,
-  html.skin-theme-clientpref-night .vector-icon::after,
-  html.skin-theme-clientpref-os .vector-icon::after,
-  html.skin-theme-clientpref-day .cdx-icon,
-  html.skin-theme-clientpref-night .cdx-icon,
-  html.skin-theme-clientpref-os .cdx-icon,
-  html.skin-theme-clientpref-day [class*="mw-ui-icon"],
-  html.skin-theme-clientpref-night [class*="mw-ui-icon"],
-  html.skin-theme-clientpref-os [class*="mw-ui-icon"],
-  html.skin-theme-clientpref-day [class*="mw-ui-icon"]::before,
-  html.skin-theme-clientpref-night [class*="mw-ui-icon"]::before,
-  html.skin-theme-clientpref-os [class*="mw-ui-icon"]::before,
-  html.skin-theme-clientpref-day [class*="mw-ui-icon"]::after,
-  html.skin-theme-clientpref-night [class*="mw-ui-icon"]::after,
-  html.skin-theme-clientpref-os [class*="mw-ui-icon"]::after,
-  html.skin-theme-clientpref-day .oo-ui-iconElement-icon,
-  html.skin-theme-clientpref-night .oo-ui-iconElement-icon,
-  html.skin-theme-clientpref-os .oo-ui-iconElement-icon,
-  html.skin-theme-clientpref-day .oo-ui-indicatorElement-indicator,
-  html.skin-theme-clientpref-night .oo-ui-indicatorElement-indicator,
-  html.skin-theme-clientpref-os .oo-ui-indicatorElement-indicator,
-  html.skin-theme-clientpref-day .mw-echo-notifications-badge,
-  html.skin-theme-clientpref-night .mw-echo-notifications-badge,
-  html.skin-theme-clientpref-os .mw-echo-notifications-badge,
-  html.skin-theme-clientpref-day .mw-echo-notifications-badge::before,
-  html.skin-theme-clientpref-night .mw-echo-notifications-badge::before,
-  html.skin-theme-clientpref-os .mw-echo-notifications-badge::before,
-  html.skin-theme-clientpref-day .mw-echo-notifications-badge::after,
-  html.skin-theme-clientpref-night .mw-echo-notifications-badge::after,
-  html.skin-theme-clientpref-os .mw-echo-notifications-badge::after,
-  .skin-invert,
-  .skin-invert-image img,
-  .mw-logo,
-  .mw-logo-container,
-  .mw-logo-wordmark,
-  .mw-logo-tagline,
-  .mw-logo-icon,
-  .vector-icon,
-  .vector-icon::before,
-  .vector-icon::after,
-  .cdx-icon,
-  [class*="mw-ui-icon"],
-  [class*="mw-ui-icon"]::before,
-  [class*="mw-ui-icon"]::after,
-  .oo-ui-iconElement-icon,
-  .oo-ui-indicatorElement-indicator,
-  .mw-echo-notifications-badge,
-  .mw-echo-notifications-badge::before,
-  .mw-echo-notifications-badge::after,
-  .vector-dropdown-label::after,
-  .vector-menu-heading::after,
-  .skin-minerva .branding-box img,
-  .skin-minerva .minerva-icon,
-  .skin-minerva .mw-ui-icon::before {
-    filter: none !important;
-  }
-
-  .skin-minerva .mw-logo-wordmark {
-    color: ${t.textColor} !important;
-  }
-`;
+      const darkLogoCss = buildThemeIconAndLogoCSS(t, options, false);
 
       const hoverCss = btnCss.hover
         ? `
