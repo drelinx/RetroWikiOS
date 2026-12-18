@@ -2,6 +2,8 @@
 
 RetroWikiOS is a set of stylesheets to visually transform modern Wikipedia into classic 1980s, 1990s, and early-2000s operating systems and X11 window managers. It supports both the Vector 2022 desktop skin and the MinervaNeue mobile skin. Every theme balances cool visual nostalgia, such as pixel-crisp frames, emulated widgets, and period color schemes—with comfortable article readability, reduced-glare reading canvases, and clean support for Wikipedia's infoboxes, tables, navigation panels, and dark/light tokens. This still pretty much a WIP.
 
+<img width="1600" height="700" alt="stylesexamplepage" src="https://github.com/user-attachments/assets/160a3d96-11c0-430d-9622-a96ec07869f7" />
+
 --------------
 **Disclaimer**
 
