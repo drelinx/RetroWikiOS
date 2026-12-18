@@ -12,7 +12,7 @@ RetroWikiOS is a set of stylesheets to visually transform modern Wikipedia into 
   
 **No Official Affiliation**
 
-    RetroWikiOS is tribute fan project with no affiliation, endorsement, or sponsorship from the Wikimedia Foundation, Wikipedia,
+    RetroWikiOS is tribute fan project with no affiliation, endorsement or sponsorship from the Wikimedia Foundation, Wikipedia,
     or any of the software companies, foundations, or authors whose operating systems, toolkits, or themes are referenced here.
     All trademarks and original interface designs belong to their respective owners.
 -------------
