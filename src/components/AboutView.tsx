@@ -1,5 +1,6 @@
 import React from 'react';
 import { OSTheme } from '../themes/osThemes';
+import { APP_VERSION } from '../version';
 
 interface AboutViewProps {
   themes: OSTheme[];
@@ -11,9 +12,14 @@ export const AboutView: React.FC<AboutViewProps> = ({ themes }) => {
       <div className="max-w-3xl mx-auto px-6 py-8 space-y-8">
         {/* Project Overview */}
         <section className="space-y-3 border-b border-slate-200 pb-6">
-          <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">
-            About RetroWikiOS
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">
+              About RetroWikiOS
+            </h2>
+            <span className="text-xs font-mono text-slate-500">
+              {APP_VERSION}
+            </span>
+          </div>
           <p className="text-sm text-slate-600 leading-relaxed">
             <strong>RetroWikiOS</strong> is a live stylesheet studio that transforms modern Wikipedia into classic 1980s, 1990s, and early-2000s operating systems and X11 window managers. It lets you preview {themes.length} historical desktop palettes, chiseled 3D bevels, and window titlebars side by side across both the <strong>Vector 2022</strong> desktop skin and the <strong>MinervaNeue</strong> mobile skin, then export them as an all-in-one Stylus UserCSS bundle or standalone plain CSS.
           </p>

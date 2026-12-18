@@ -607,6 +607,774 @@ function buildTitlebarHeadingCSS(theme: OSTheme): { barCSS: string; headingCSS: 
   };
 }
 
+function svgToDataUri(svg: string): string {
+  const clean = svg
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/#/g, '%23')
+    .replace(/</g, '%3C')
+    .replace(/>/g, '%3E');
+  return `url("data:image/svg+xml,${clean}")`;
+}
+
+interface GadgetSvgSpec {
+  width: number;
+  height: number;
+  svg: string;
+}
+
+function getInfoboxTitlebarGadgets(theme: OSTheme): {
+  left: GadgetSvgSpec | null;
+  right: GadgetSvgSpec;
+} {
+  switch (theme.id) {
+    case 'beos':
+      return {
+        left: {
+          width: 15,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'><rect x='0.5' y='0.5' width='14' height='14' fill='#FFCC00' stroke='#594400'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFF8B8'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#9E7800'/><rect x='3.5' y='3.5' width='8' height='8' fill='#FFD52A' stroke='#8A6800'/><path d='M4.5 10.5V4.5H10.5' fill='none' stroke='#FFF8B8'/></svg>`,
+        },
+        right: {
+          width: 15,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'><rect x='0.5' y='0.5' width='14' height='14' fill='#FFCC00' stroke='#594400'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFF8B8'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#9E7800'/><rect x='5.5' y='5.5' width='7' height='7' fill='#FFCC00' stroke='#594400'/><rect x='2.5' y='2.5' width='5' height='5' fill='#FFE875' stroke='#594400'/></svg>`,
+        },
+      };
+    case 'win9x':
+    case 'win2k': {
+      const face = theme.id === 'win2k' ? '#D4D0C8' : '#C0C0C0';
+      const darkOuter = theme.id === 'win2k' ? '#404040' : '#000000';
+      const innerLight = theme.id === 'win2k' ? '#ECE9E2' : '#DFDFDF';
+      const docAccent = theme.id === 'win9x' ? '#008080' : '#3A6EA5';
+      return {
+        left: {
+          width: 14,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><rect x='1' y='2' width='12' height='10' fill='#FFFFFF' stroke='#000000'/><rect x='2' y='3' width='10' height='2' fill='${docAccent}'/><line x1='3' y1='7' x2='10' y2='7' stroke='#808080'/><line x1='3' y1='9' x2='8' y2='9' stroke='#808080'/></svg>`,
+        },
+        right: {
+          width: 50,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='50' height='14' viewBox='0 0 50 14'>
+            <g transform='translate(0,0)'><rect x='0' y='0' width='16' height='14' fill='${face}'/><path d='M0.5 13.5V0.5H15.5' fill='none' stroke='#FFFFFF'/><path d='M15.5 0.5V13.5H0.5' fill='none' stroke='${darkOuter}'/><path d='M1.5 12.5V1.5H14.5' fill='none' stroke='${innerLight}'/><path d='M14.5 1.5V12.5H1.5' fill='none' stroke='#808080'/><rect x='4' y='9' width='6' height='2' fill='#000000'/></g>
+            <g transform='translate(16,0)'><rect x='0' y='0' width='16' height='14' fill='${face}'/><path d='M0.5 13.5V0.5H15.5' fill='none' stroke='#FFFFFF'/><path d='M15.5 0.5V13.5H0.5' fill='none' stroke='${darkOuter}'/><path d='M1.5 12.5V1.5H14.5' fill='none' stroke='${innerLight}'/><path d='M14.5 1.5V12.5H1.5' fill='none' stroke='#808080'/><rect x='3.5' y='3' width='9' height='8' fill='none' stroke='#000000'/><rect x='3.5' y='3' width='9' height='2' fill='#000000'/></g>
+            <g transform='translate(34,0)'><rect x='0' y='0' width='16' height='14' fill='${face}'/><path d='M0.5 13.5V0.5H15.5' fill='none' stroke='#FFFFFF'/><path d='M15.5 0.5V13.5H0.5' fill='none' stroke='${darkOuter}'/><path d='M1.5 12.5V1.5H14.5' fill='none' stroke='${innerLight}'/><path d='M14.5 1.5V12.5H1.5' fill='none' stroke='#808080'/><path d='M5 4L11 10M11 4L5 10' stroke='#000000' stroke-width='1.5' stroke-linecap='square'/></g>
+          </svg>`,
+        },
+      };
+    }
+    case 'win31':
+      return {
+        left: {
+          width: 18,
+          height: 17,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='18' height='17' viewBox='0 0 18 17'><rect x='0.5' y='0.5' width='17' height='16' fill='#C0C0C0' stroke='#000000'/><rect x='4.5' y='7.5' width='10' height='3' fill='#808080'/><rect x='3.5' y='6.5' width='10' height='3' fill='#FFFFFF' stroke='#000000'/></svg>`,
+        },
+        right: {
+          width: 35,
+          height: 17,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='35' height='17' viewBox='0 0 35 17'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='17' height='16' fill='#C0C0C0' stroke='#000000'/><path d='M1.5 15.5V1.5H16.5' fill='none' stroke='#FFFFFF'/><path d='M16.5 1.5V15.5H1.5' fill='none' stroke='#808080'/><polygon points='5,6 13,6 9,11' fill='#000000'/></g>
+            <g transform='translate(17,0)'><rect x='0.5' y='0.5' width='17' height='16' fill='#C0C0C0' stroke='#000000'/><path d='M1.5 15.5V1.5H16.5' fill='none' stroke='#FFFFFF'/><path d='M16.5 1.5V15.5H1.5' fill='none' stroke='#808080'/><polygon points='9,6 5,11 13,11' fill='#000000'/></g>
+          </svg>`,
+        },
+      };
+    case 'os2':
+      return {
+        left: {
+          width: 15,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'><rect x='0.5' y='0.5' width='14' height='14' fill='#CCCCCC' stroke='#202020'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFFFFF'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#707070'/><rect x='3' y='3' width='9' height='9' fill='#FFFFFF' stroke='#202020'/><rect x='3.5' y='3.5' width='8' height='2' fill='#004080'/><line x1='5' y1='7.5' x2='10' y2='7.5' stroke='#202020'/><line x1='5' y1='9.5' x2='10' y2='9.5' stroke='#202020'/></svg>`,
+        },
+        right: {
+          width: 49,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='49' height='15' viewBox='0 0 49 15'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D0D0D0' stroke='#202020'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFFFFF'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#707070'/><rect x='5' y='8.5' width='5' height='4' fill='#FFFFFF' stroke='#202020'/></g>
+            <g transform='translate(17,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D0D0D0' stroke='#202020'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFFFFF'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#707070'/><rect x='3' y='3' width='9' height='9' fill='#FFFFFF' stroke='#202020'/><rect x='3.5' y='3.5' width='8' height='2.5' fill='#004080'/></g>
+            <g transform='translate(34,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D0D0D0' stroke='#202020'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFFFFF'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#707070'/><path d='M4.5 4.5L10.5 10.5M10.5 4.5L4.5 10.5' stroke='#111111' stroke-width='1.8' stroke-linecap='square'/></g>
+          </svg>`,
+        },
+      };
+    case 'workplace':
+      return {
+        left: {
+          width: 15,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'><rect x='0.5' y='0.5' width='14' height='14' fill='#D6DBE0' stroke='#2F3A45'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#F4F7FA'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#7A8694'/><rect x='3' y='6' width='9' height='3' fill='#1B344D'/></svg>`,
+        },
+        right: {
+          width: 49,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='49' height='15' viewBox='0 0 49 15'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D6DBE0' stroke='#2F3A45'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#F4F7FA'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#7A8694'/><rect x='5' y='5' width='5' height='5' fill='#FFFFFF' stroke='#1B344D' stroke-width='1.3'/></g>
+            <g transform='translate(17,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D6DBE0' stroke='#2F3A45'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#F4F7FA'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#7A8694'/><rect x='3' y='3.5' width='9' height='8' fill='#FFFFFF' stroke='#1B344D'/><rect x='3.5' y='4' width='8' height='2' fill='#2B4C6F'/></g>
+            <g transform='translate(34,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D6DBE0' stroke='#2F3A45'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#F4F7FA'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#7A8694'/><path d='M4.5 4.5L10.5 10.5M10.5 4.5L4.5 10.5' stroke='#121820' stroke-width='1.7' stroke-linecap='square'/></g>
+          </svg>`,
+        },
+      };
+    case 'amigaos39':
+      return {
+        left: {
+          width: 15,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'><rect x='0.5' y='0.5' width='14' height='14' fill='#B2B2B2' stroke='#000000'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFFFFF'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#555555'/><rect x='5' y='5' width='5' height='5' fill='#000000'/></svg>`,
+        },
+        right: {
+          width: 32,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='15' viewBox='0 0 32 15'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#B2B2B2' stroke='#000000'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFFFFF'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#555555'/><rect x='3' y='3' width='9' height='9' fill='none' stroke='#000000'/><rect x='3' y='3' width='4' height='4' fill='#FFFFFF' stroke='#000000'/></g>
+            <g transform='translate(17,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#B2B2B2' stroke='#000000'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#FFFFFF'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#555555'/><rect x='3' y='3' width='6' height='5' fill='#555555' stroke='#000000'/><rect x='6' y='7' width='6' height='5' fill='#FFFFFF' stroke='#000000'/></g>
+          </svg>`,
+        },
+      };
+    case 'nextstep':
+      return {
+        left: {
+          width: 15,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='14' viewBox='0 0 15 14'><rect x='0' y='0' width='15' height='14' fill='#AAAAAA'/><path d='M0.5 13.5V0.5H14.5' fill='none' stroke='#FFFFFF'/><path d='M14.5 0.5V13.5H0.5' fill='none' stroke='#000000'/><path d='M13.5 1.5V12.5H1.5' fill='none' stroke='#555555'/><rect x='3.5' y='3.5' width='8' height='7' fill='#FFFFFF' stroke='#000000'/><rect x='4' y='4' width='7' height='2' fill='#000000'/></svg>`,
+        },
+        right: {
+          width: 32,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='14' viewBox='0 0 32 14'>
+            <g transform='translate(0,0)'><rect x='0' y='0' width='15' height='14' fill='#AAAAAA'/><path d='M0.5 13.5V0.5H14.5' fill='none' stroke='#FFFFFF'/><path d='M14.5 0.5V13.5H0.5' fill='none' stroke='#000000'/><path d='M13.5 1.5V12.5H1.5' fill='none' stroke='#555555'/><rect x='3.5' y='3' width='8' height='8' fill='none' stroke='#000000' stroke-width='1.5'/></g>
+            <g transform='translate(17,0)'><rect x='0' y='0' width='15' height='14' fill='#AAAAAA'/><path d='M0.5 13.5V0.5H14.5' fill='none' stroke='#FFFFFF'/><path d='M14.5 0.5V13.5H0.5' fill='none' stroke='#000000'/><path d='M13.5 1.5V12.5H1.5' fill='none' stroke='#555555'/><path d='M4.5 4L10.5 10M10.5 4L4.5 10' stroke='#000000' stroke-width='1.7' stroke-linecap='square'/></g>
+          </svg>`,
+        },
+      };
+    case 'openstep':
+      return {
+        left: {
+          width: 15,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='14' viewBox='0 0 15 14'><rect x='0.5' y='0.5' width='14' height='13' fill='#FFFFFF' stroke='#000000'/><rect x='1' y='1' width='6' height='3' fill='#1E7E8C'/><rect x='7' y='1' width='7' height='3' fill='#D8A820'/><line x1='1' y1='4' x2='14' y2='4' stroke='#000000'/></svg>`,
+        },
+        right: {
+          width: 32,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='14' viewBox='0 0 32 14'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='14' height='13' fill='#6E70A0' stroke='#000000'/><path d='M1.5 12.5V1.5H13.5' fill='none' stroke='#C4C6EA'/><path d='M13.5 1.5V12.5H1.5' fill='none' stroke='#26284C'/><rect x='3.5' y='3' width='8' height='8' fill='none' stroke='#FFFFFF' stroke-width='1.5'/></g>
+            <g transform='translate(17,0)'><rect x='0.5' y='0.5' width='14' height='13' fill='#6E70A0' stroke='#000000'/><path d='M1.5 12.5V1.5H13.5' fill='none' stroke='#C4C6EA'/><path d='M13.5 1.5V12.5H1.5' fill='none' stroke='#26284C'/><path d='M4.5 4L10.5 10M10.5 4L4.5 10' stroke='#FFFFFF' stroke-width='1.7' stroke-linecap='square'/></g>
+          </svg>`,
+        },
+      };
+    case 'windowmaker':
+      return {
+        left: {
+          width: 15,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'><rect x='0' y='0' width='15' height='15' fill='#AEAAAE'/><path d='M0.5 14.5V0.5H14.5' fill='none' stroke='#F4F4F6'/><path d='M14.5 0.5V14.5H0.5' fill='none' stroke='#000000'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#5A5A60'/><rect x='3.5' y='4' width='8' height='7' fill='#FFFFFF' stroke='#000000'/><rect x='4' y='4.5' width='7' height='2' fill='#000000'/></svg>`,
+        },
+        right: {
+          width: 15,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'><rect x='0' y='0' width='15' height='15' fill='#AEAAAE'/><path d='M0.5 14.5V0.5H14.5' fill='none' stroke='#F4F4F6'/><path d='M14.5 0.5V14.5H0.5' fill='none' stroke='#000000'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#5A5A60'/><path d='M4.5 4.5L10.5 10.5M10.5 4.5L4.5 10.5' stroke='#111111' stroke-width='1.75' stroke-linecap='square'/></svg>`,
+        },
+      };
+    case 'macos85':
+      return {
+        left: {
+          width: 17,
+          height: 17,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 17 17'><rect x='0' y='0' width='17' height='17' fill='#CCCCCC'/><rect x='2.5' y='2.5' width='12' height='12' fill='#D8D8D8' stroke='#333333'/><path d='M3.5 13.5V3.5H13.5' fill='none' stroke='#FFFFFF'/><path d='M13.5 3.5V13.5H3.5' fill='none' stroke='#777777'/></svg>`,
+        },
+        right: {
+          width: 33,
+          height: 17,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='33' height='17' viewBox='0 0 33 17'><rect x='0' y='0' width='33' height='17' fill='#CCCCCC'/>
+            <g transform='translate(2,2)'><rect x='0.5' y='0.5' width='12' height='12' fill='#D8D8D8' stroke='#333333'/><path d='M1.5 11.5V1.5H11.5' fill='none' stroke='#FFFFFF'/><path d='M11.5 1.5V11.5H1.5' fill='none' stroke='#777777'/><rect x='2.5' y='2.5' width='5' height='5' fill='#EEEEEE' stroke='#222222'/></g>
+            <g transform='translate(18,2)'><rect x='0.5' y='0.5' width='12' height='12' fill='#D8D8D8' stroke='#333333'/><path d='M1.5 11.5V1.5H11.5' fill='none' stroke='#FFFFFF'/><path d='M11.5 1.5V11.5H1.5' fill='none' stroke='#777777'/><rect x='2' y='5' width='9' height='3' fill='#FFFFFF' stroke='#222222'/></g>
+          </svg>`,
+        },
+      };
+    case 'cdemotif':
+    case 'motif':
+    case 'fvwm': {
+      const bg = theme.id === 'fvwm' ? '#00DD66' : theme.id === 'motif' ? '#5F9EA0' : theme.windowBg;
+      const hi = theme.id === 'fvwm' ? '#68FFA8' : theme.id === 'motif' ? '#A6D2D4' : theme.borderLight;
+      const sh = theme.id === 'fvwm' ? '#007032' : theme.id === 'motif' ? '#2F4F50' : theme.borderDark;
+      return {
+        left: {
+          width: 17,
+          height: 17,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 17 17'><rect x='0' y='0' width='17' height='17' fill='${bg}'/><path d='M1 16V1H16' fill='none' stroke='${hi}' stroke-width='2'/><path d='M16 1V16H1' fill='none' stroke='${sh}' stroke-width='2'/><rect x='4' y='7' width='9' height='3' fill='${bg}'/><path d='M4 10V7H13' fill='none' stroke='${hi}'/><path d='M13 7V10H4' fill='none' stroke='${sh}'/></svg>`,
+        },
+        right: {
+          width: 36,
+          height: 17,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='17' viewBox='0 0 36 17'>
+            <g transform='translate(0,0)'><rect x='0' y='0' width='17' height='17' fill='${bg}'/><path d='M1 16V1H16' fill='none' stroke='${hi}' stroke-width='2'/><path d='M16 1V16H1' fill='none' stroke='${sh}' stroke-width='2'/><rect x='6.5' y='6.5' width='4' height='4' fill='${bg}'/><path d='M6.5 10.5V6.5H10.5' fill='none' stroke='${hi}'/><path d='M10.5 6.5V10.5H6.5' fill='none' stroke='${sh}'/></g>
+            <g transform='translate(19,0)'><rect x='0' y='0' width='17' height='17' fill='${bg}'/><path d='M1 16V1H16' fill='none' stroke='${hi}' stroke-width='2'/><path d='M16 1V16H1' fill='none' stroke='${sh}' stroke-width='2'/><path d='M4.5 12.5V4.5H12.5' fill='none' stroke='${hi}' stroke-width='1.5'/><path d='M12.5 4.5V12.5H4.5' fill='none' stroke='${sh}' stroke-width='1.5'/></g>
+          </svg>`,
+        },
+      };
+    }
+    case 'javaos':
+      return {
+        left: null,
+        right: {
+          width: 58,
+          height: 17,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='58' height='17' viewBox='0 0 58 17'>
+            <g transform='translate(0,0)'><circle cx='8.5' cy='8.5' r='8' fill='#DFDFF0' stroke='#666699'/><line x1='5' y1='8.5' x2='12' y2='8.5' stroke='#222244' stroke-width='1.5'/></g>
+            <g transform='translate(20,0)'><circle cx='8.5' cy='8.5' r='8' fill='#DFDFF0' stroke='#666699'/><rect x='5' y='5' width='7' height='7' fill='none' stroke='#222244' stroke-width='1.3'/></g>
+            <g transform='translate(40,0)'><circle cx='8.5' cy='8.5' r='8' fill='#DFDFF0' stroke='#666699'/><path d='M5.5 5.5L11.5 11.5M11.5 5.5L5.5 11.5' stroke='#222244' stroke-width='1.4'/></g>
+          </svg>`,
+        },
+      };
+    case 'bluecurve':
+      return {
+        left: {
+          width: 15,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'><rect x='0.5' y='0.5' width='14' height='14' rx='2' fill='#4B74B2' stroke='#1E375B'/><rect x='4' y='4.5' width='7' height='6' fill='none' stroke='#FFFFFF'/><rect x='4' y='4.5' width='7' height='2' fill='#FFFFFF'/></svg>`,
+        },
+        right: {
+          width: 51,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='51' height='15' viewBox='0 0 51 15'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='14' height='14' rx='2' fill='#4B74B2' stroke='#1E375B'/><rect x='4' y='10' width='7' height='2' fill='#FFFFFF'/></g>
+            <g transform='translate(18,0)'><rect x='0.5' y='0.5' width='14' height='14' rx='2' fill='#4B74B2' stroke='#1E375B'/><rect x='3.5' y='3.5' width='8' height='8' fill='none' stroke='#FFFFFF'/><rect x='3.5' y='3.5' width='8' height='2' fill='#FFFFFF'/></g>
+            <g transform='translate(36,0)'><rect x='0.5' y='0.5' width='14' height='14' rx='2' fill='#4B74B2' stroke='#1E375B'/><path d='M4.5 4.5L10.5 10.5M10.5 4.5L4.5 10.5' stroke='#FFFFFF' stroke-width='1.8' stroke-linecap='square'/></g>
+          </svg>`,
+        },
+      };
+    case 'blackbox':
+      return {
+        left: {
+          width: 14,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path d='M3 4L7 8L11 4' fill='none' stroke='#F0F4F8' stroke-width='1.5' stroke-linecap='square'/><line x1='3' y1='10.5' x2='11' y2='10.5' stroke='#F0F4F8' stroke-width='1.5'/></svg>`,
+        },
+        right: {
+          width: 30,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='30' height='14' viewBox='0 0 30 14'><rect x='2.5' y='3' width='8' height='8' fill='none' stroke='#F0F4F8' stroke-width='1.5'/><path d='M18.5 3.5L25.5 10.5M25.5 3.5L18.5 10.5' stroke='#F0F4F8' stroke-width='1.75' stroke-linecap='square'/></svg>`,
+        },
+      };
+    case 'openbox':
+      return {
+        left: {
+          width: 14,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><rect x='3' y='3' width='8' height='8' fill='none' stroke='#F4F6F8' stroke-width='1.2'/><rect x='6' y='6' width='2' height='2' fill='#F4F6F8'/></svg>`,
+        },
+        right: {
+          width: 46,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='46' height='14' viewBox='0 0 46 14'><line x1='2' y1='10' x2='10' y2='10' stroke='#F4F6F8' stroke-width='2'/><rect x='17' y='3' width='9' height='8' fill='none' stroke='#F4F6F8'/><rect x='17' y='3' width='9' height='2.5' fill='#F4F6F8'/><path d='M34 3.5L41 10.5M41 3.5L34 10.5' stroke='#F4F6F8' stroke-width='1.6' stroke-linecap='square'/></svg>`,
+        },
+      };
+    case 'kde1':
+      return {
+        left: {
+          width: 15,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='15' height='14' viewBox='0 0 15 14'><path d='M1.5 7H5.5M5.5 7L8.5 4V10L5.5 7Z' fill='none' stroke='#FFFFFF' stroke-width='1.3'/><rect x='9.5' y='3' width='2.5' height='8' fill='#E4E4E4' stroke='#202020'/></svg>`,
+        },
+        right: {
+          width: 44,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='44' height='14' viewBox='0 0 44 14'><rect x='4' y='5' width='4' height='4' fill='#C4C4C4' stroke='#FFFFFF'/><rect x='17' y='2.5' width='9' height='9' fill='none' stroke='#FFFFFF' stroke-width='1.3'/><path d='M33 3L40 10M40 3L33 10' stroke='#FFFFFF' stroke-width='1.6' stroke-linecap='square'/></svg>`,
+        },
+      };
+    case 'riscos':
+      return {
+        left: {
+          width: 32,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='15' viewBox='0 0 32 15'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D0D0C8' stroke='#000000'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#F8F8F4'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#666660'/><rect x='3' y='3' width='5' height='5' fill='#7A7A72' stroke='#111111'/><rect x='6' y='6' width='5' height='5' fill='#FFFFFF' stroke='#111111'/></g>
+            <g transform='translate(17,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D0D0C8' stroke='#000000'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#F8F8F4'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#666660'/><path d='M4 4L11 11M11 4L4 11' stroke='#111111' stroke-width='1.6' stroke-linecap='square'/></g>
+          </svg>`,
+        },
+        right: {
+          width: 32,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='15' viewBox='0 0 32 15'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D0D0C8' stroke='#000000'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#F8F8F4'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#666660'/><rect x='3' y='3.5' width='9' height='2' fill='#111111'/><rect x='5' y='7.5' width='5' height='4' fill='#FFFFFF' stroke='#111111'/></g>
+            <g transform='translate(17,0)'><rect x='0.5' y='0.5' width='14' height='14' fill='#D0D0C8' stroke='#000000'/><path d='M1.5 13.5V1.5H13.5' fill='none' stroke='#F8F8F4'/><path d='M13.5 1.5V13.5H1.5' fill='none' stroke='#666660'/><rect x='3' y='3' width='9' height='9' fill='none' stroke='#111111'/><rect x='3' y='7.5' width='4.5' height='4.5' fill='#FFFFFF' stroke='#111111'/></g>
+          </svg>`,
+        },
+      };
+    case 'ataritos':
+      return {
+        left: {
+          width: 16,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='16' height='15' viewBox='0 0 16 15'><rect x='0.5' y='0.5' width='15' height='14' fill='#FFFFFF' stroke='#000000'/><path d='M4.5 4L11.5 11M11.5 4L4.5 11' stroke='#000000' stroke-width='1.6' stroke-linecap='square'/></svg>`,
+        },
+        right: {
+          width: 16,
+          height: 15,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='16' height='15' viewBox='0 0 16 15'><rect x='0.5' y='0.5' width='15' height='14' fill='#FFFFFF' stroke='#000000'/><rect x='3.5' y='3' width='9' height='9' fill='#E4E7E4' stroke='#000000'/><path d='M5 10L10.5 4.5M7.5 4.5H10.5V7.5' fill='none' stroke='#000000' stroke-width='1.2' stroke-linecap='square'/></svg>`,
+        },
+      };
+    case 'twm':
+      return {
+        left: {
+          width: 14,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><rect x='0.5' y='0.5' width='13' height='13' fill='#D8DEDB' stroke='#000000'/><circle cx='7' cy='7' r='2.5' fill='#000000'/></svg>`,
+        },
+        right: {
+          width: 14,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><rect x='0.5' y='0.5' width='13' height='13' fill='#D8DEDB' stroke='#000000'/><line x1='7' y1='1' x2='7' y2='13' stroke='#000000'/><line x1='1' y1='7' x2='13' y2='7' stroke='#000000'/></svg>`,
+        },
+      };
+    default:
+      return {
+        left: null,
+        right: {
+          width: 48,
+          height: 14,
+          svg: `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='14' viewBox='0 0 48 14'>
+            <g transform='translate(0,0)'><rect x='0.5' y='0.5' width='13' height='13' fill='${theme.windowBg}' stroke='${theme.borderOuter}'/><line x1='4' y1='10' x2='10' y2='10' stroke='${theme.textColor}' stroke-width='1.4'/></g>
+            <g transform='translate(17,0)'><rect x='0.5' y='0.5' width='13' height='13' fill='${theme.windowBg}' stroke='${theme.borderOuter}'/><rect x='4' y='4' width='6' height='6' fill='none' stroke='${theme.textColor}'/></g>
+            <g transform='translate(34,0)'><rect x='0.5' y='0.5' width='13' height='13' fill='${theme.windowBg}' stroke='${theme.borderOuter}'/><path d='M4 4L10 10M10 4L4 10' stroke='${theme.textColor}' stroke-width='1.4'/></g>
+          </svg>`,
+        },
+      };
+  }
+}
+
+const INFOBOX_TABLE_CONTAINERS = [
+  'table.infobox',
+  'table.infobox_v2',
+  'table.sinottico',
+  'table.sinopse',
+  'table.taxobox',
+  'table.tietolaatikko',
+  'table.caixa',
+  'table.sidebar',
+  'table.vertical-navbox',
+];
+
+const INFOBOX_DIV_CONTAINERS = ['div.infobox_v2', 'div.infobox_v3'];
+
+function cellClassSelectors(
+  prefix: string,
+  container: string,
+  cls: string,
+  suffix: string
+): string[] {
+  return [
+    `${prefix}${container} th.${cls}${suffix}`,
+    `${prefix}${container} td.${cls}${suffix}`,
+    `${prefix}${container} caption.${cls}${suffix}`,
+    `${prefix}${container} tr.${cls} > th:only-child${suffix}`,
+    `${prefix}${container} tr.${cls} > td:only-child${suffix}`,
+    `${prefix}${container} tr.${cls} > th[colspan]:not([colspan="1"])${suffix}`,
+    `${prefix}${container} tr.${cls} > td[colspan]:not([colspan="1"])${suffix}`,
+  ];
+}
+
+function getInfoboxContainerSelectors(scopePrefix: string): string[] {
+  const p = scopePrefix ? `${scopePrefix} ` : '';
+  return [...INFOBOX_TABLE_CONTAINERS, ...INFOBOX_DIV_CONTAINERS].map((box) => `${p}${box}`);
+}
+
+function getInfoboxTopTitlebarSelectors(scopePrefix: string, excludeReactPreview: boolean): string[] {
+  const p = scopePrefix ? `${scopePrefix} ` : '';
+  const suffix = excludeReactPreview ? ':not(.retrowikios-has-gadgets)' : '';
+  const targets: string[] = [
+    ...cellClassSelectors(p, 'table.infobox', 'infobox-above', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'infobox-title', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'topo', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'cabecera', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'capcalera', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'entete', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'naglowek', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'infobox-titel', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'infobox-kop', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'infobox-nadpis', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'fejlec', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'antet', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'infobox-baslik', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'otsikko', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'hode', suffix),
+    ...cellClassSelectors(p, 'table.infobox', 'rubrik', suffix),
+    ...cellClassSelectors(p, 'table.infobox_v2', 'infobox-above', suffix),
+    ...cellClassSelectors(p, 'table.infobox_v2', 'topo', suffix),
+    ...cellClassSelectors(p, 'table.infobox_v2', 'entete', suffix),
+    ...cellClassSelectors(p, 'table.sinopse', 'topo', suffix),
+    ...cellClassSelectors(p, 'table.caixa', 'topo', suffix),
+    ...cellClassSelectors(p, 'table.tietolaatikko', 'otsikko', suffix),
+    ...cellClassSelectors(p, 'table.sinottico', 'sinottico_testata', suffix),
+    ...cellClassSelectors(p, 'table.sidebar', 'sidebar-title', suffix),
+    ...cellClassSelectors(p, 'table.vertical-navbox', 'sidebar-title', suffix),
+  ];
+
+  for (const tbl of INFOBOX_TABLE_CONTAINERS) {
+    targets.push(
+      `${p}${tbl} > caption${suffix}`,
+      `${p}${tbl} > thead > tr:first-child > th:only-child${suffix}`,
+      `${p}${tbl} > tbody > tr:first-child > th:only-child${suffix}`,
+      `${p}${tbl} > tr:first-child > th:only-child${suffix}`,
+      `${p}${tbl} > thead > tr:first-child > th[colspan]:not([colspan="1"])${suffix}`,
+      `${p}${tbl} > tbody > tr:first-child > th[colspan]:not([colspan="1"])${suffix}`,
+      `${p}${tbl} > tr:first-child > th[colspan]:not([colspan="1"])${suffix}`
+    );
+  }
+
+  for (const div of INFOBOX_DIV_CONTAINERS) {
+    targets.push(
+      `${p}${div} > .entete${suffix}`,
+      `${p}${div} > div.entete${suffix}`,
+      `${p}${div} > p.entete${suffix}`
+    );
+  }
+
+  return Array.from(new Set(targets));
+}
+
+function getInfoboxHeaderSelectors(scopePrefix: string): string[] {
+  const p = scopePrefix ? `${scopePrefix} ` : '';
+  const selectors: string[] = [
+    ...getInfoboxTopTitlebarSelectors(scopePrefix, false),
+    `${p}table.infobox th.infobox-header`,
+    `${p}table.infobox td.infobox-header`,
+    `${p}table.infobox_v2 th.infobox-header`,
+    `${p}table.infobox_v2 td.infobox-header`,
+    `${p}table.sinottico tr.sinottico_testata > th`,
+    `${p}table.sinottico tr.sinottico_testata > td`,
+    `${p}table.sinottico th.sinottico_divisione`,
+    `${p}table.sinottico td.sinottico_divisione`,
+    `${p}table.sinottico tr.sinottico_divisione > th`,
+    `${p}table.sinottico tr.sinottico_divisione > td`,
+    `${p}table.sidebar th.sidebar-heading`,
+    `${p}table.sidebar td.sidebar-heading`,
+    `${p}table.vertical-navbox th.sidebar-heading`,
+    `${p}table.vertical-navbox td.sidebar-heading`,
+    `${p}div.infobox_v2 > .bloc`,
+    `${p}div.infobox_v2 > p.bloc`,
+    `${p}div.infobox_v3 > .bloc`,
+    `${p}div.infobox_v3 > p.bloc`,
+    `${p}div.infobox_v2 th.infobox-header`,
+    `${p}div.infobox_v3 th.infobox-header`,
+    `${p}div.infobox_v2 > table > caption`,
+    `${p}div.infobox_v3 > table > caption`,
+  ];
+
+  for (const tbl of INFOBOX_TABLE_CONTAINERS) {
+    selectors.push(
+      `${p}${tbl} > thead > tr > th:only-child`,
+      `${p}${tbl} > tbody > tr > th:only-child`,
+      `${p}${tbl} > tr > th:only-child`,
+      `${p}${tbl} > thead > tr > th[colspan]:not([colspan="1"])`,
+      `${p}${tbl} > tbody > tr > th[colspan]:not([colspan="1"])`,
+      `${p}${tbl} > tr > th[colspan]:not([colspan="1"])`
+    );
+  }
+
+  for (const div of INFOBOX_DIV_CONTAINERS) {
+    selectors.push(
+      `${p}${div} > table > tbody > tr > th:only-child`,
+      `${p}${div} > table > tbody > tr > th[colspan]:not([colspan="1"])`
+    );
+  }
+
+  return Array.from(new Set(selectors));
+}
+
+function getInfoboxHeaderDescendantSelectors(scopePrefix: string): string[] {
+  const childTags = ['span', 'b', 'strong', 'i', 'em', 'a', 'div', 'p'];
+  const headerRoots = getInfoboxHeaderSelectors(scopePrefix).map((sel) =>
+    sel.includes('div.infobox_') ? sel : `${sel}:not(.retrowikios-has-gadgets)`
+  );
+
+  const out: string[] = [];
+  for (const root of headerRoots) {
+    for (const tag of childTags) {
+      out.push(`${root} ${tag}`);
+    }
+  }
+  return out;
+}
+
+function getInfoboxHeaderLinkSelectors(scopePrefix: string, hover = false): string[] {
+  const headerRoots = getInfoboxHeaderSelectors(scopePrefix).map((sel) =>
+    sel.includes('div.infobox_') ? sel : `${sel}:not(.retrowikios-has-gadgets)`
+  );
+  if (hover) {
+    return headerRoots.map((root) => `${root} a:hover`);
+  }
+  const out: string[] = [];
+  for (const root of headerRoots) {
+    out.push(`${root} a`, `${root} a:link`, `${root} a:visited`);
+  }
+  return out;
+}
+
+function getInfoboxDataCellSelectors(scopePrefix: string): string[] {
+  const p = scopePrefix ? `${scopePrefix} ` : '';
+  const tdExclusions =
+    ':not(.infobox-above):not(.infobox-header):not(.infobox-title):not(.topo):not(.cabecera):not(.capcalera):not(.entete):not(.sinottico_testata):not(.sinottico_divisione):not(.naglowek):not(.sidebar-title):not(.sidebar-heading):not(.otsikko):not(.infobox-titel):not(.infobox-kop):not(.infobox-nadpis):not(.fejlec):not(.antet):not(.infobox-baslik):not(.hode):not(.rubrik)';
+  const thExclusions = `${tdExclusions}:not(:only-child):not([colspan="2"]):not([colspan="3"]):not([colspan="4"]):not([colspan="5"]):not([colspan="6"])`;
+
+  const out: string[] = [];
+  for (const box of [...INFOBOX_TABLE_CONTAINERS, ...INFOBOX_DIV_CONTAINERS]) {
+    if (box === 'table.sinottico') {
+      out.push(
+        `${p}table.sinottico tr:not(.sinottico_testata):not(.sinottico_divisione) > td${tdExclusions}`,
+        `${p}table.sinottico tr:not(.sinottico_testata):not(.sinottico_divisione) > th${thExclusions}`
+      );
+    } else {
+      out.push(`${p}${box} td${tdExclusions}`, `${p}${box} th${thExclusions}`);
+    }
+  }
+  return out;
+}
+
+function getInfoboxCaptionResetTargets(): string[] {
+  const captionResetTargets: string[] = [
+    ...cellClassSelectors('', 'table.infobox', 'infobox-above', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.infobox ', 'table.infobox > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.infobox', 'infobox-title', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.infobox ', 'table.infobox > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.infobox', 'topo', ':not(.retrowikios-has-gadgets)').map((s) =>
+      s.replace('table.infobox ', 'table.infobox > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.infobox', 'cabecera', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.infobox ', 'table.infobox > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.infobox', 'capcalera', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.infobox ', 'table.infobox > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.infobox', 'entete', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.infobox ', 'table.infobox > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.infobox', 'naglowek', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.infobox ', 'table.infobox > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.infobox_v2', 'topo', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.infobox_v2 ', 'table.infobox_v2 > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.infobox_v2', 'entete', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.infobox_v2 ', 'table.infobox_v2 > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.sinottico', 'sinottico_testata', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.sinottico ', 'table.sinottico > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.sidebar', 'sidebar-title', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.sidebar ', 'table.sidebar > caption ~ tbody ')
+    ),
+    ...cellClassSelectors('', 'table.vertical-navbox', 'sidebar-title', ':not(.retrowikios-has-gadgets)').map(
+      (s) => s.replace('table.vertical-navbox ', 'table.vertical-navbox > caption ~ tbody ')
+    ),
+  ];
+  for (const tbl of INFOBOX_TABLE_CONTAINERS) {
+    captionResetTargets.push(
+      `${tbl} > caption ~ thead > tr:first-child > th:only-child:not(.retrowikios-has-gadgets)`,
+      `${tbl} > caption ~ tbody > tr:first-child > th:only-child:not(.retrowikios-has-gadgets)`,
+      `${tbl} > caption ~ tr:first-child > th:only-child:not(.retrowikios-has-gadgets)`,
+      `${tbl} > caption ~ thead > tr:first-child > th[colspan]:not([colspan="1"]):not(.retrowikios-has-gadgets)`,
+      `${tbl} > caption ~ tbody > tr:first-child > th[colspan]:not([colspan="1"]):not(.retrowikios-has-gadgets)`,
+      `${tbl} > caption ~ tr:first-child > th[colspan]:not([colspan="1"]):not(.retrowikios-has-gadgets)`,
+      `${tbl} table > caption:not(.retrowikios-has-gadgets)`,
+      `${tbl} table > thead > tr:first-child > th:only-child:not(.retrowikios-has-gadgets)`,
+      `${tbl} table > tbody > tr:first-child > th:only-child:not(.retrowikios-has-gadgets)`,
+      `${tbl} table > tr:first-child > th:only-child:not(.retrowikios-has-gadgets)`,
+      `${tbl} table > thead > tr:first-child > th[colspan]:not([colspan="1"]):not(.retrowikios-has-gadgets)`,
+      `${tbl} table > tbody > tr:first-child > th[colspan]:not([colspan="1"]):not(.retrowikios-has-gadgets)`,
+      `${tbl} table > tr:first-child > th[colspan]:not([colspan="1"]):not(.retrowikios-has-gadgets)`
+    );
+  }
+  return Array.from(new Set(captionResetTargets));
+}
+
+function buildInfoboxTitlebarGadgetsStaticCSS(): string {
+  const targets = getInfoboxTopTitlebarSelectors('', true);
+  const afterSelectors = targets.map((s) => `${s}::after`).join(',\n');
+  const beforeSelectors = targets.map((s) => `${s}::before`).join(',\n');
+  const captionResetTargets = getInfoboxCaptionResetTargets();
+  const captionResetPseudo = captionResetTargets
+    .flatMap((s) => [`${s}::before`, `${s}::after`])
+    .join(',\n');
+
+  return `
+${targets.join(',\n')} {
+  position: relative !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  height: auto !important;
+  line-height: 1.25 !important;
+  min-height: 24px !important;
+}
+
+${beforeSelectors} {
+  position: absolute !important;
+  left: 5px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  filter: none !important;
+}
+
+${afterSelectors} {
+  content: "" !important;
+  position: absolute !important;
+  right: 5px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  filter: none !important;
+}
+
+${captionResetTargets.join(',\n')} {
+  padding: 4px 8px !important;
+  min-height: 0 !important;
+}
+
+${INFOBOX_TABLE_CONTAINERS.flatMap((tbl) => [
+  `${tbl} > thead > tr:first-child`,
+  `${tbl} > tbody > tr:first-child`,
+  `${tbl} > tr:first-child`,
+]).join(',\n')} {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+${captionResetPseudo} {
+  content: none !important;
+  display: none !important;
+}`;
+}
+
+function buildInfoboxTitlebarGadgetsCSS(
+  theme: OSTheme,
+  isScopedPreview: boolean,
+  dynamicBranchOnly = false
+): string {
+  if (isScopedPreview) {
+    return '';
+  }
+
+  const { left, right } = getInfoboxTitlebarGadgets(theme);
+  const padLeft = left ? left.width + 12 : 10;
+  const padRight = right.width + 12;
+
+  const targets = getInfoboxTopTitlebarSelectors('', true);
+  const afterSelectors = targets.map((s) => `${s}::after`).join(',\n');
+  const beforeSelectors = targets.map((s) => `${s}::before`).join(',\n');
+
+  if (dynamicBranchOnly) {
+    const leftRule = left
+      ? `
+${beforeSelectors} {
+  content: "" !important;
+  width: ${left.width}px !important;
+  height: ${left.height}px !important;
+  background-image: ${svgToDataUri(left.svg)} !important;
+}`
+      : `
+${beforeSelectors} {
+  content: none !important;
+  display: none !important;
+}`;
+
+    return `
+${targets.join(',\n')} {
+  padding: 4px ${padRight}px 4px ${padLeft}px !important;
+}
+${leftRule}
+${afterSelectors} {
+  width: ${right.width}px !important;
+  height: ${right.height}px !important;
+  background-image: ${svgToDataUri(right.svg)} !important;
+}`;
+  }
+
+  const captionResetTargets = getInfoboxCaptionResetTargets();
+  const captionResetPseudo = captionResetTargets
+    .flatMap((s) => [`${s}::before`, `${s}::after`])
+    .join(',\n');
+
+  const leftRule = left
+    ? `
+${beforeSelectors} {
+  content: "" !important;
+  position: absolute !important;
+  left: 5px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: ${left.width}px !important;
+  height: ${left.height}px !important;
+  background-image: ${svgToDataUri(left.svg)} !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  filter: none !important;
+}`
+    : '';
+
+  return `
+${targets.join(',\n')} {
+  position: relative !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: 4px ${padRight}px 4px ${padLeft}px !important;
+  height: auto !important;
+  line-height: 1.25 !important;
+  min-height: 24px !important;
+}
+${leftRule}
+${afterSelectors} {
+  content: "" !important;
+  position: absolute !important;
+  right: 5px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: ${right.width}px !important;
+  height: ${right.height}px !important;
+  background-image: ${svgToDataUri(right.svg)} !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  filter: none !important;
+}
+
+${captionResetTargets.join(',\n')} {
+  padding: 4px 8px !important;
+  min-height: 0 !important;
+}
+
+${INFOBOX_TABLE_CONTAINERS.flatMap((tbl) => [
+  `${tbl} > thead > tr:first-child`,
+  `${tbl} > tbody > tr:first-child`,
+  `${tbl} > tr:first-child`,
+]).join(',\n')} {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+${captionResetPseudo} {
+  content: none !important;
+  display: none !important;
+}`;
+}
+
 function getDarkIconAccentFilter(theme: OSTheme): string {
   if (theme.id === 'fvwm') {
     return 'brightness(0) invert(0.68) sepia(1) saturate(5.5) hue-rotate(96deg) brightness(0.95)';
@@ -671,7 +1439,21 @@ function buildThemeIconAndLogoCSS(
       '.oo-ui-iconElement-icon',
       '.oo-ui-indicatorElement-indicator',
       '.vector-icon',
+      '.vector-icon::before',
       '.cdx-icon',
+      '.cdx-icon::before',
+      '.mw-ui-icon::before',
+      '.vector-dropdown-label::after',
+      '.vector-menu-heading::after',
+      '#vector-user-links-dropdown .vector-icon',
+      '#vector-user-links-dropdown-label .vector-icon',
+      '#vector-user-links-dropdown-label::after',
+      '#p-personal .vector-icon',
+      '.vector-user-menu-logged-in .vector-dropdown-label .vector-icon',
+      '.vector-user-menu-logged-in .vector-menu-content-list .vector-icon',
+      '.vector-dropdown-content .vector-menu-content-list .vector-icon',
+      '.uls-menu .uls-icon',
+      '.uls-search-label::before',
       ...(includeMinerva
         ? ['.skin-minerva .minerva-icon', '.skin-minerva .mw-ui-icon::before']
         : []),
@@ -767,7 +1549,7 @@ ${scopePrefix} .skin-minerva .mw-logo-wordmark {
 }`;
   }
 
-  // Light OS themes: keep Wikipedia chrome un-inverted and force all icons inside buttons to dark ink
+  // Light OS themes: keep Wikipedia chrome un-inverted and force all icons inside buttons/menus to dark ink
   const uninvertedTargets = [
     '.skin-invert',
     '.skin-invert-image img',
@@ -781,8 +1563,6 @@ ${scopePrefix} .skin-minerva .mw-logo-wordmark {
     '.mw-echo-notifications-badge',
     '.mw-echo-notifications-badge::before',
     '.mw-echo-notifications-badge::after',
-    '.vector-dropdown-label::after',
-    '.vector-menu-heading::after',
     ...(includeMinerva
       ? [
           '.skin-minerva .skin-invert',
@@ -798,8 +1578,22 @@ ${scopePrefix} .skin-minerva .mw-logo-wordmark {
     'a.cdx-button .vector-icon',
     '.mw-ui-button .vector-icon',
     '.vector-dropdown-label .vector-icon',
+    '.vector-dropdown-label::after',
+    '.vector-menu-heading::after',
     '.vector-header .vector-icon',
     '.vector-user-links .vector-icon',
+    '#vector-user-links-dropdown .vector-icon',
+    '#vector-user-links-dropdown-label .vector-icon',
+    '#vector-user-links-dropdown-label::after',
+    '#p-personal .vector-icon',
+    '.vector-user-menu-logged-in .vector-dropdown-label .vector-icon',
+    '.vector-user-menu-logged-in .vector-menu-content-list .vector-icon',
+    '.vector-dropdown-content .vector-menu-content-list .vector-icon',
+    '.vector-menu-content-list a .vector-icon',
+    '.vector-menu-content-list a .vector-icon::before',
+    '.vector-icon::before',
+    '.cdx-icon::before',
+    '.mw-ui-icon::before',
     '.mw-echo-notifications-badge .vector-icon',
     '.vector-sticky-header button .vector-icon',
     '.vector-sticky-header .cdx-button .vector-icon',
@@ -810,6 +1604,8 @@ ${scopePrefix} .skin-minerva .mw-logo-wordmark {
     'button .cdx-icon',
     '.cdx-button .cdx-icon',
     '.vector-sticky-header .cdx-icon',
+    '.uls-menu .uls-icon',
+    '.uls-search-label::before',
     ...(includeMinerva
       ? [
           '.skin-minerva .minerva-icon',
@@ -842,14 +1638,17 @@ ${withClientPrefPrefixes(baseVectorIconTargets, isScopedPreview, scopePrefix)} {
 }
 
 ${scopePrefix} a:not(.cdx-button):not(.mw-ui-button) .vector-icon,
-${scopePrefix} .mw-watchlink > a:not(.cdx-button) .vector-icon,
-${scopePrefix} .vector-menu-content-list a:not(.cdx-button) .vector-icon {
+${scopePrefix} .mw-watchlink > a:not(.cdx-button) .vector-icon {
   color: ${theme.linkColor} !important;
 }
 
 ${withClientPrefPrefixes(darkButtonIconTargets, isScopedPreview, scopePrefix)} {
   color: ${theme.textColor} !important;
   filter: brightness(0) invert(0.08) !important;
+}
+
+${withClientPrefPrefixes(['.vector-dropdown-label', '#vector-user-links-dropdown-label'], isScopedPreview, scopePrefix)} {
+  color: ${theme.textColor} !important;
 }
 
 ${withClientPrefPrefixes(['.cdx-text-input__icon', '.vector-search-box-input ~ .cdx-text-input__icon'], isScopedPreview, scopePrefix)} {
@@ -1165,6 +1964,54 @@ ${scopePrefix} .vector-pinnable-header-toggle-button {
 
 ${withClientPrefPrefixes(
   [
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link:link',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link:visited',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link:focus',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link .vector-toc-text',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link .vector-toc-numb',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link span',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link div',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  color: var(--os-link) !important;
+  opacity: 1 !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link:hover',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link:hover .vector-toc-text',
+    '.vector-toc .vector-toc-list-item:not(.vector-toc-list-item-active) > .vector-toc-link:hover .vector-toc-numb',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  color: var(--os-heading) !important;
+  text-decoration: underline !important;
+  opacity: 1 !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.vector-toc .vector-pinnable-header-label',
+    '.vector-main-menu .vector-pinnable-header-label',
+    '.vector-page-tools .vector-pinnable-header-label',
+    '.vector-appearance .vector-pinnable-header-label',
+    '.vector-appearance .cdx-radio__label',
+    '.vector-appearance label',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  color: var(--os-text) !important;
+  opacity: 1 !important;
+}
+
+${withClientPrefPrefixes(
+  [
     '.vector-toc .vector-toc-list-item-active > .vector-toc-link',
     '.vector-toc .vector-toc-list-item-active > .vector-toc-link:link',
     '.vector-toc .vector-toc-list-item-active > .vector-toc-link:visited',
@@ -1179,6 +2026,7 @@ ${withClientPrefPrefixes(
   color: var(--os-accent-text) !important;
   padding: 2px 6px !important;
   border-radius: var(--os-radius) !important;
+  opacity: 1 !important;
 }
 
 ${withClientPrefPrefixes(
@@ -1192,6 +2040,7 @@ ${withClientPrefPrefixes(
 )} {
   color: var(--os-accent-text) !important;
   background: transparent !important;
+  opacity: 1 !important;
 }
 
 /* --- Center Article Window (.mw-content-container stays unpadded wrapper) --- */
@@ -1868,14 +2717,23 @@ ${scopePrefix} .mw-parser-output {
   font-size: 14.5px;
 }
 
-${scopePrefix} .mw-parser-output a,
-${scopePrefix} .vector-menu-content-list a,
-${scopePrefix} #footer a {
+${withClientPrefPrefixes(
+  [
+    '.mw-parser-output a',
+    '.vector-menu-content-list a',
+    '.vector-menu-content-list a:link',
+    '.vector-menu-content-list a:visited',
+    '#footer a',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
   color: var(--os-link) !important;
   text-decoration: ${linkDecoration};
+  opacity: 1 !important;
 }
 
-${scopePrefix} .mw-parser-output a:visited {
+${withClientPrefPrefixes(['.mw-parser-output a:visited'], isScopedPreview, scopePrefix)} {
   color: var(--os-link-visited) !important;
 }
 
@@ -1883,7 +2741,7 @@ ${scopePrefix} .mw-parser-output a:hover {
   text-decoration: ${linkHoverDecoration};
 }
 
-${scopePrefix} .mw-parser-output a.new {
+${withClientPrefPrefixes(['.mw-parser-output a.new'], isScopedPreview, scopePrefix)} {
   color: var(--color-link-red, #b91c1c) !important;
 }
 
@@ -1949,8 +2807,8 @@ ${scopePrefix} .mw-parser-output .mw-heading3 h3 {
   font-weight: 700 !important;
 }
 
-/* --- Infoboxes, Wikitables, TOC, & Navboxes --- */
-${scopePrefix} table.infobox {
+/* --- Infoboxes, Sideboxes, Wikitables, TOC, & Navboxes (All Wikipedia Languages) --- */
+${getInfoboxContainerSelectors(scopePrefix).join(',\n')} {
   background: var(--os-window-bg) !important;
   color: var(--os-text) !important;
   border: var(--os-border-width) solid var(--os-border-outer) !important;
@@ -1962,18 +2820,57 @@ ${scopePrefix} table.infobox {
   border-radius: var(--os-radius) !important;
 }
 
-${scopePrefix} table.infobox .infobox-above,
-${scopePrefix} table.infobox th.infobox-header,
-${scopePrefix} table.infobox caption {
+${getInfoboxHeaderSelectors(scopePrefix).join(',\n')} {
   ${isDynamicStylusBundle ? 'background: var(--os-titlebar-bg);' : titlebarBg}
   color: var(--os-titlebar-text) !important;
   font-weight: 700 !important;
   padding: 4px 8px !important;
+  height: auto !important;
+  line-height: 1.25 !important;
   border: 1px solid var(--os-border-outer) !important;
 }
 
-${scopePrefix} table.infobox td,
-${scopePrefix} table.infobox th:not(.infobox-header):not(.infobox-above) {
+${getInfoboxHeaderDescendantSelectors(scopePrefix).join(',\n')} {
+  color: var(--os-titlebar-text) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 1.25 !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+${getInfoboxHeaderLinkSelectors(scopePrefix, false).join(',\n')} {
+  color: var(--os-titlebar-text) !important;
+  text-decoration: none !important;
+}
+
+${getInfoboxHeaderLinkSelectors(scopePrefix, true).join(',\n')} {
+  color: var(--os-titlebar-text) !important;
+  text-decoration: underline !important;
+}
+
+${scopePrefix} div.infobox_v2 > .entete,
+${scopePrefix} div.infobox_v3 > .entete,
+${scopePrefix} div.infobox_v2 > div.entete,
+${scopePrefix} div.infobox_v3 > div.entete,
+${scopePrefix} div.infobox_v2 > p.entete,
+${scopePrefix} div.infobox_v3 > p.entete {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 24px !important;
+}
+${isDynamicStylusBundle ? buildInfoboxTitlebarGadgetsStaticCSS() : buildInfoboxTitlebarGadgetsCSS(theme, isScopedPreview)}
+
+${getInfoboxDataCellSelectors(scopePrefix).join(',\n')} {
   background: var(--os-surface-bg) !important;
   color: var(--os-text) !important;
   border: 1px solid var(--os-border-dark) !important;
@@ -2012,12 +2909,57 @@ ${scopePrefix} .thumbinner,
 ${scopePrefix} figure[typeof~="mw:File/Thumb"],
 ${scopePrefix} .catlinks,
 ${scopePrefix} .hatnote,
-${scopePrefix} .ambox {
+${scopePrefix} .dablink,
+${scopePrefix} .relarticle,
+${scopePrefix} .rellink,
+${scopePrefix} .ambox,
+${scopePrefix} .ombox,
+${scopePrefix} .tmbox,
+${scopePrefix} .cmbox,
+${scopePrefix} .imbox,
+${scopePrefix} .mbox-small,
+${scopePrefix} .bandeau-article,
+${scopePrefix} .bandeau-niveau-information,
+${scopePrefix} .avviso,
+${scopePrefix} .NavFrame {
   background: var(--os-window-bg) !important;
   color: var(--os-text) !important;
   border: 1px solid var(--os-border-outer) !important;
   box-shadow: var(--os-bevel-outset) !important;
   border-radius: var(--os-radius) !important;
+}
+
+${scopePrefix} .thumbcaption,
+${scopePrefix} figure[typeof~="mw:File/Thumb"] > figcaption {
+  color: var(--os-text) !important;
+}
+
+${scopePrefix} .navbox,
+${scopePrefix} .navbox-subgroup {
+  background: var(--os-window-bg) !important;
+  color: var(--os-text) !important;
+  border: 1px solid var(--os-border-outer) !important;
+}
+
+${scopePrefix} .navbox-title,
+${scopePrefix} .NavFrame > .NavHead {
+  background: var(--os-window-bg) !important;
+  color: var(--os-heading) !important;
+  border-bottom: 1px solid var(--os-border-dark) !important;
+}
+
+${scopePrefix} .navbox-group,
+${scopePrefix} .navbox-abovebelow {
+  background: var(--os-surface-alt) !important;
+  color: var(--os-heading) !important;
+}
+
+${scopePrefix} .navbox-list,
+${scopePrefix} .navbox-even,
+${scopePrefix} .navbox-odd,
+${scopePrefix} .NavFrame > .NavContent {
+  background: var(--os-surface-bg) !important;
+  color: var(--os-text) !important;
 }
 
 ${scopePrefix} pre,
@@ -2037,6 +2979,142 @@ ${scopePrefix} blockquote {
   box-shadow: var(--os-bevel-inset) !important;
   padding: 10px 14px !important;
   margin: 12px 0 !important;
+}
+
+/* --- Wikipedia Dropdowns, Popups & Universal Language Selector (ULS) --- */
+${withClientPrefPrefixes(
+  [
+    '.uls-menu',
+    '.uls-menu.uls-wide',
+    '.uls-mobile',
+    '.uls-search',
+    '.uls-search-wrapper',
+    '.uls-title-region',
+    '.uls-language-settings-close-block',
+    '.vector-dropdown-content',
+    '.vector-menu-content',
+    '.vector-pinnable-element',
+    '.cdx-menu',
+    '.cdx-typeahead-search__menu',
+    '.oo-ui-popupWidget-popup',
+    '.oo-ui-menuSelectWidget',
+    '.mw-echo-ui-notificationsInboxWidget',
+    '.mwe-popups',
+    '.mwe-popups-container',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  background: var(--os-window-bg) !important;
+  color: var(--os-text) !important;
+  border-color: var(--os-border-outer) !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.uls-menu',
+    '.uls-menu.uls-wide',
+    '.vector-dropdown-content',
+    '.cdx-menu',
+    '.oo-ui-popupWidget-popup',
+    '.mwe-popups',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  border: var(--os-border-width) solid var(--os-border-outer) !important;
+  box-shadow: var(--os-bevel-outset), 4px 4px 0 rgba(0, 0, 0, 0.28) !important;
+  border-radius: var(--os-radius) !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.uls-lcd',
+    '.uls-language-block',
+    '.uls-language-list',
+    '.uls-no-results-view',
+    '.uls-settings-block',
+    '#uls-settings-block',
+    '.uls-filtersuggestion',
+    '.imeselector-menu',
+    '#uls-languagefilter',
+    '.uls-filterinput',
+    '.uls-search-input-wrapper',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  background: var(--os-surface-bg) !important;
+  color: var(--os-text) !important;
+  border-color: var(--os-border-dark) !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.uls-lcd-region-title',
+    '.uls-lcd h3',
+    '.uls-no-results-found-title',
+    '.uls-menu h3',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  color: var(--os-heading) !important;
+  opacity: 1 !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.uls-lcd a',
+    '.uls-lcd a:link',
+    '.uls-lcd a:visited',
+    '.uls-language-list a',
+    '.uls-language-block a',
+    '.uls-menu a',
+    '.uls-menu .autonym',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  color: var(--os-link) !important;
+  opacity: 1 !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.uls-lcd li:hover',
+    '.uls-lcd li:hover a',
+    '.uls-lcd a:hover',
+    '.uls-language-list a:hover',
+    '.uls-language-block li:hover',
+    '.uls-language-block li:hover a',
+    '.cdx-menu-item--highlighted',
+    '.cdx-menu-item:hover',
+    '.cdx-menu-item--highlighted .cdx-menu-item__text__label',
+    '.oo-ui-optionWidget-highlighted',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  background: var(--os-accent) !important;
+  color: var(--os-accent-text) !important;
+}
+
+${withClientPrefPrefixes(
+  [
+    '.cdx-menu-item__content',
+    '.cdx-menu-item__text__label',
+    '.cdx-menu-item__text__description',
+    '.mwe-popups-extract',
+    '.mwe-popups p',
+    '.oo-ui-menuOptionWidget',
+    '.oo-ui-labelElement-label',
+    '.mw-echo-ui-notificationItemWidget',
+  ],
+  isScopedPreview,
+  scopePrefix
+)} {
+  color: var(--os-text) !important;
 }
 
 /* --- Retro Controls: Inputs, Buttons & Scrollbars --- */
@@ -2313,12 +3391,11 @@ ${cssBody}
   body {
     ${desktopBg}
   }
-${darkLogoCss}${vectorTitlebarCss}  table.infobox .infobox-above,
-  table.infobox th.infobox-header,
-  table.infobox caption {
+${darkLogoCss}${vectorTitlebarCss}  ${getInfoboxHeaderSelectors('').join(',\n  ')} {
     ${titlebarBg}
     color: ${t.titlebarText} !important;
   }
+${buildInfoboxTitlebarGadgetsCSS(t, false, true)}
 ${minervaCss}
   button,
   .cdx-button,

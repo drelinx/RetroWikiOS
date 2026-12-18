@@ -1292,6 +1292,41 @@ function TitlebarRightGadgets({ theme }: { theme: OSTheme }) {
   );
 }
 
+function InfoboxTitlebarHeader({ theme, title }: { theme: OSTheme; title: string }) {
+  const titlePlateStyle: React.CSSProperties | undefined =
+    theme.titlebarStyle === 'gem-stripe'
+      ? {
+          background: '#FFFFFF',
+          color: theme.titlebarText,
+          padding: '0 8px',
+          borderLeft: '1px solid #000000',
+          borderRight: '1px solid #000000',
+        }
+      : theme.titlebarStyle === 'mac-pinstripe' || theme.titlebarStyle === 'twm-bars'
+      ? {
+          background: theme.titlebarBg,
+          color: theme.titlebarText,
+          padding: '0 6px',
+        }
+      : undefined;
+
+  return (
+    <tr>
+      <th colSpan={2} className="infobox-above retrowikios-has-gadgets">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center shrink-0">
+            <TitlebarLeftGadget theme={theme} />
+          </div>
+          <span className="truncate font-bold text-center flex-1" style={titlePlateStyle}>
+            {title}
+          </span>
+          <TitlebarRightGadgets theme={theme} />
+        </div>
+      </th>
+    </tr>
+  );
+}
+
 export const WikipediaPreview: React.FC<WikipediaPreviewProps> = ({
   theme,
   options,
@@ -1622,11 +1657,7 @@ export const WikipediaPreview: React.FC<WikipediaPreviewProps> = ({
 
                         <table className="infobox md:float-right md:ml-5 mb-4 w-full md:w-64">
                           <tbody>
-                            <tr>
-                              <th colSpan={2} className="infobox-above text-center">
-                                {article.infoboxTitle}
-                              </th>
-                            </tr>
+                            <InfoboxTitlebarHeader theme={theme} title={article.infoboxTitle} />
                             {article.infoboxRows.map((row) => (
                               <tr key={row.label}>
                                 <th className="text-left align-top font-semibold w-28">
@@ -2021,11 +2052,7 @@ export const WikipediaPreview: React.FC<WikipediaPreviewProps> = ({
                     {/* Infobox floated right on desktop */}
                     <table className="infobox md:float-right md:ml-5 mb-4 w-full md:w-64">
                       <tbody>
-                        <tr>
-                          <th colSpan={2} className="infobox-above text-center">
-                            {article.infoboxTitle}
-                          </th>
-                        </tr>
+                        <InfoboxTitlebarHeader theme={theme} title={article.infoboxTitle} />
                         {article.infoboxRows.map((row) => (
                           <tr key={row.label}>
                             <th className="text-left align-top font-semibold w-28">
